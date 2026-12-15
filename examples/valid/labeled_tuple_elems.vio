@@ -1,0 +1,26 @@
+func minMax(findIn arr: []Int) -> (minimum: Int, maximum: Int) {
+    var (minimum, maximum) = (10 ** 9, -10 ** 9)
+
+    for i in 0..<arr.len {
+        let elem = arr[i]
+
+        if elem < minimum {
+            minimum = elem
+        }
+
+        if elem > maximum {
+            maximum = elem
+        }
+    }
+
+    (minimum, maximum)
+}
+
+func main() {
+    let arr = [1, 3, 7, 9, 5, 6]
+
+    let res = minMax(findIn: arr)
+
+    println(res.minimum)
+    println(res[1])
+}

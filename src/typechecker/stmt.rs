@@ -270,7 +270,7 @@ impl Checker {
                                 for (name, elem_ty) in names.iter().zip(elem_tys.iter()) {
                                     self.defined(
                                         name.clone(),
-                                        elem_ty.clone(),
+                                        elem_ty.1.clone(),
                                         BindingKind::Var,
                                         stmt.span(),
                                     )
@@ -350,7 +350,7 @@ impl Checker {
                                 for (name, elem_ty) in names.iter().zip(elem_tys.iter()) {
                                     self.defined(
                                         name.clone(),
-                                        elem_ty.clone(),
+                                        elem_ty.1.clone(),
                                         BindingKind::Let,
                                         stmt.span(),
                                     )
@@ -385,12 +385,12 @@ impl Checker {
                 let err_span = type_span;
                 self.expect(&typed_val.ty, &expected, *err_span);
 
-                self.defined(name.clone(), expected, BindingKind::Const, stmt.span());
+                self.defined(name.clone(), expected.clone(), BindingKind::Const, stmt.span());
 
                 TypedStmt {
                     kind: TypedStmtKind::Const {
                         name: name.clone(),
-                        ty: typed_val.ty.clone(),
+                        ty: expected.clone(),
                         value: typed_val,
                     },
                     ty: Ty::Unit,
@@ -425,9 +425,9 @@ impl Checker {
                 }
             }
             Statement::Return { value, span } => {
-                let val = value.as_ref().map(|expr| self.check_expr(expr, None));
-
                 let cur_ref = &self.current_ret.clone();
+
+                let val = value.as_ref().map(|expr| self.check_expr(expr, Some(cur_ref)));
 
                 self.expect(
                     &if let Some(v) = val.clone() {

@@ -53,7 +53,7 @@ pub enum Type {
 
     Array(Box<Type>),
 
-    Tuple(Vec<Type>),
+    Tuple(Vec<(Option<String>, Type)>),
 
     SelfTy,
 

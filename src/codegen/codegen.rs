@@ -71,13 +71,10 @@ impl Codegen {
 
     pub fn c_type(&mut self, ty: &Ty) -> String {
         match ty {
-            Ty::Sized { signed: true } => "int64_t".to_string(),
-            Ty::Sized { signed: false } => "uint64_t".to_string(),
+            Ty::Sized { signed: true } => "intptr_t".to_string(),
+            Ty::Sized { signed: false } => "uintptr_t".to_string(),
             Ty::Int { bits, signed: true } => format!("int{bits}_t"),
-            Ty::Int {
-                bits,
-                signed: false,
-            } => format!("uint{bits}_t"),
+            Ty::Int { bits, signed: false, } => format!("uint{bits}_t"),
             Ty::Float { bits: 32 } => "float".to_string(),
             Ty::Float { bits: 64 } => "double".to_string(),
             Ty::Bool => "bool".to_string(),
@@ -91,7 +88,10 @@ impl Codegen {
                 format!("VioSlice_{}", inner_c)
             }
             Ty::Tuple(inner) => {
-                let inner_c = inner.iter().map(|t| self.c_type(t)).collect::<Vec<_>>();
+                let inner_c = inner
+                    .iter()
+                    .map(|t| self.c_type(&t.1))
+                    .collect::<Vec<_>>();
 
                 self.tuple_types.insert(inner_c.clone());
 
@@ -732,6 +732,15 @@ impl Codegen {
                         var_name, var_name, name
                     ));
                 }
+
+                if let Ty::Tuple(elems) = &object.ty
+                    && let Some(idx) =
+                        elems
+                            .iter()
+                            .position(|(label, _)| label.as_deref() == Some(name.as_str())) {
+                    return Ok(format!("{}._{}", self.emit_expression(object)?, idx))
+                }
+
                 format!("{}.{}", self.emit_expression(object)?, name)
             }
             TypedExprKind::Lambda {
@@ -1100,7 +1109,7 @@ impl Codegen {
                             .unwrap()
                             .insert(name.clone(), c_name.clone());
 
-                        let elem_c_ty = self.c_type(&elem_tys[i]);
+                        let elem_c_ty = self.c_type(&elem_tys[i].1);
 
                         lines.push(format!("{} {} = {}._{};", elem_c_ty, c_name, tmp_name, i));
                     }
@@ -1285,11 +1294,13 @@ impl Codegen {
                 }
 
                 let mut res = Vec::new();
+                
                 res.push(format!(
                     "typedef enum {{\n    {}\n}} {};\n",
                     c_cases.join(",\n    "),
                     tag_name
                 ));
+                
                 if union_states.is_empty() {
                     res.push(format!(
                         "typedef struct {{\n    {} tag;\n}} {};\n",

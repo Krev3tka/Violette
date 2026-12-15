@@ -260,11 +260,8 @@ impl Checker {
                         }
                         Ty::Sized { signed: true } => "int".to_string(),
                         Ty::Sized { signed: false } => "uint".to_string(),
-                        Ty::Int {
-                            signed: false,
-                            bits,
-                        } => format!("int{bits}"),
-                        Ty::Int { signed: true, bits } => format!("uint{bits}"),
+                        Ty::Int { signed: true, bits } => format!("int{bits}"),
+                        Ty::Int { signed: false, bits, } => format!("uint{bits}"),
                         Ty::Float { bits } => format!("float{bits}"),
                         Ty::String => "string".to_string(),
                         Ty::Char => "char".to_string(),
@@ -488,7 +485,11 @@ impl Checker {
 
             Type::Array(inner) => Ty::Array(Box::new(self.resolve(inner.as_ref()))),
 
-            Type::Tuple(inner) => Ty::Tuple(inner.iter().map(|t| self.resolve(t)).collect()),
+            Type::Tuple(inner) => Ty::Tuple(inner
+                .iter()
+                .map(|t| (t.0.clone(), self.resolve(&t.1)))
+                .collect()
+            ),
 
             Type::Fn { params, ret } => Ty::Fn {
                 params: params.iter().map(|t| self.resolve(t)).collect(),
@@ -890,7 +891,7 @@ impl Checker {
             Ty::Tuple(inner) => Ty::Tuple(
                 inner
                     .iter()
-                    .map(|t| self.resolve_generics(t.clone(), resolved))
+                    .map(|t| (t.0.clone(), self.resolve_generics(t.1.clone(), resolved)))
                     .collect(),
             ),
             Ty::Int { .. }
@@ -922,7 +923,7 @@ impl Checker {
             }
             (Ty::Tuple(p_tys), Ty::Tuple(a_tys)) => {
                 for (p, a) in p_tys.iter().zip(a_tys.iter()) {
-                    self.unify_generic(p, a, resolved)
+                    self.unify_generic(&p.1, &a.1, resolved)
                 }
             }
             (

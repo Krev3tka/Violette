@@ -149,6 +149,7 @@ pub struct CallArg {
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct TupleElem {
+    pub label: Option<String>,
     pub value: Expression,
     pub span: Span,
 }
@@ -413,6 +414,16 @@ impl Parser {
                         }
                     }
                     _ => {
+                        let first_label =
+                            if let Token::LowerIdent(first_label) = self.current_token.token.clone() &&
+                                matches!(self.peek_token.token, Token::Colon) {
+                                self.next_token();
+                                self.next_token();
+                                Some(first_label)
+                            } else {
+                                None
+                            };
+
                         let first = self.parse_expression(Lowest)?;
                         self.skip_terminators();
 
@@ -426,6 +437,7 @@ impl Parser {
                             self.skip_terminators();
 
                             let mut values = vec![TupleElem {
+                                label: first_label,
                                 value: first.clone(),
                                 span: first.span(),
                             }];
@@ -442,11 +454,22 @@ impl Parser {
                                 let saved = self.allowed_bare_sections;
                                 self.allowed_bare_sections = true;
 
+                                let label =
+                                    if let Token::LowerIdent(label) = self.current_token.token.clone()
+                                        && matches!(self.peek_token.token, Token::Colon) {
+                                        self.next_token();
+                                        self.next_token();
+                                        Some(label)
+                                    } else {
+                                        None
+                                    };
+
                                 let elem_value = self.parse_expression(Lowest)?;
 
                                 self.allowed_bare_sections = saved;
 
                                 values.push(TupleElem {
+                                    label,
                                     value: elem_value.clone(),
                                     span: elem_value.span(),
                                 });
@@ -638,7 +661,7 @@ impl Parser {
 
                     let middle = self.parse_expression(peek_prec)?;
 
-                    if matches!(self.peek_token.token.clone(), |Token::Less| Token::Greater
+                    if matches!(self.peek_token.token.clone(), | Token::Less|  Token::Greater
                         | Token::LessOrEquals
                         | Token::GreaterOrEquals)
                     {

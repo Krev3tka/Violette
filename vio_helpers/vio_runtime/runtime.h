@@ -59,7 +59,7 @@ static inline VioString vio_str_concat(VioString a, VioString b) {
   return (VioString){.data = hdr->data, .len = new_len, .cap = new_len + 1};
 }
 
-static inline int64_t vio_str_len(VioString s) {
+static inline intptr_t vio_str_len(VioString s) {
     return s.len;
 }
 
@@ -86,7 +86,7 @@ static inline void vio_str_release(VioString s) {
     free(hdr);
 }
 
-static inline int64_t vio_str_get(VioString s, int64_t index) {
+static inline int64_t vio_str_get(VioString s, intptr_t index) {
   if (index >= s.len || index < 0) {
     abort();
   }
@@ -105,7 +105,7 @@ static inline void vio_print_float(double x) {
 }
 
 static inline void vio_print_string(VioString s) {
-    printf("%.*s", (int)s.len, s.data ? s.data : "");
+    printf("%.*s", (intptr_t)s.len, s.data ? s.data : "");
 }
 
 static inline void vio_print_bool(bool b) {
@@ -194,12 +194,12 @@ static inline VioString vio_scanln() {
 
 /* ========== CASTING ========== */
 
-static inline double vio_int_to_float(int64_t n) {
+static inline double vio_int_to_float(intptr_t n) {
     return (double)n;
 }
 
-static inline VioString vio_int_to_str(int64_t n) {
-    int len = snprintf(NULL, 0, "%" PRId64, n);
+static inline VioString vio_int_to_str(intptr_t n) {
+    intptr_t len = snprintf(NULL, 0, "%" PRId64, n);
     if (len < 0) {
         len = 0;
     }
@@ -222,8 +222,8 @@ static inline VioString vio_int_to_str(int64_t n) {
     };
 }
 
-static inline int64_t vio_str_to_int(VioString s) {
-    return (int64_t)strtoll(s.data, NULL, 10);
+static inline intptr_t vio_str_to_int(VioString s) {
+    return (intptr_t)strtoll(s.data, NULL, 10);
 }
 
 static inline double vio_str_to_float(VioString s) {
@@ -232,8 +232,8 @@ static inline double vio_str_to_float(VioString s) {
     return strtod(s.data, &endptr);
 }
 
-static inline int64_t vio_float_to_int(double f) {
-    return (int64_t)f;
+static inline intptr_t vio_float_to_int(double f) {
+    return (intptr_t)f;
 }
 
 static inline VioString vio_float_to_str(double f) {

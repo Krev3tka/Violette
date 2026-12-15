@@ -46,6 +46,7 @@ fn filter_declarations(
             | Statement::Const { ref name, .. }
             | Statement::Struct { ref name, .. } => {
                 if symbols.contains(name) {
+                    found_symbols.insert(name.clone());
                     Some(stmt)
                 } else {
                     None
@@ -222,8 +223,8 @@ pub fn compile(command: &str, file: &str) {
                                     filtered.push(s.clone());
                                 }
                             }
-                            Statement::Method { obj_name, name, .. } => {
-                                let key = format!("{:?}.{}", obj_name, name);
+                            Statement::Method { obj_name: _, name, .. } => {
+                                let key = format!("{:?}.{}", target, name);
 
                                 if imported_symbols.insert(key.clone()) {
                                     filtered.push(s.clone());

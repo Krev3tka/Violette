@@ -38,7 +38,7 @@ pub enum Ty {
     },
     Char,
     Array(Box<Ty>),
-    Tuple(Vec<Ty>),
+    Tuple(Vec<(Option<String>, Ty)>),
 }
 
 impl fmt::Display for Ty {
@@ -78,7 +78,7 @@ impl fmt::Display for Ty {
                 "({})",
                 inner
                     .iter()
-                    .map(|ty| ty.to_string())
+                    .map(|ty| ty.1.to_string())
                     .collect::<Vec<_>>()
                     .join(", ")
             ),

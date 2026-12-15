@@ -91,7 +91,7 @@ impl Checker {
                     if expected_tys.len() != values.len() {
                         let so_called_real_tys: Vec<_> = values
                             .iter()
-                            .map(|elem| self.infer(&elem.value, None))
+                            .map(|elem| (elem.label.clone(), self.infer(&elem.value, None)))
                             .collect();
 
                         self.errors.push(TypeError::Mismatch {
@@ -115,17 +115,17 @@ impl Checker {
 
                         for (i, elem) in values.iter().enumerate() {
                             if let Some(exp_ty) = expected_tys.get(i) {
-                                let typed = self.check_expr(&elem.value, Some(exp_ty));
+                                let typed = self.check_expr(&elem.value, Some(&exp_ty.1));
 
                                 let saved_err_count = self.errors.len();
 
-                                self.expect(&typed.ty, exp_ty, elem.span);
+                                self.expect(&typed.ty, &exp_ty.1, elem.span);
 
                                 typed_values.push(typed.clone());
                                 if saved_err_count != self.errors.len() {
                                     elem_tys.push(exp_ty.clone());
                                 } else {
-                                    elem_tys.push(typed.ty.clone());
+                                    elem_tys.push((elem.label.clone(), typed.ty.clone()));
                                 }
                             };
                         }
@@ -146,7 +146,7 @@ impl Checker {
                         let typed = self.check_expr(&elem.value, None);
 
                         typed_values.push(typed.clone());
-                        elem_tys.push(typed.ty.clone());
+                        elem_tys.push((elem.label.clone(), typed.ty.clone()));
                     }
 
                     TypedExpr {
@@ -623,7 +623,7 @@ impl Checker {
                                 && 0 <= val
                                 && val < tys.len() as isize
                             {
-                                tys[val as usize].clone()
+                                tys[val as usize].1.clone()
                             } else {
                                 self.errors.push(TypeError::Unsupported {
                                     desc: "Indexing not by integer".to_string(),
@@ -1232,6 +1232,31 @@ impl Checker {
                             Ty::Error
                         }
                     },
+                    Ty::Tuple(elems) => {
+                        match elems
+                            .iter()
+                            .find(|elem| elem.0.is_some() && elem.0.clone().unwrap() == name.clone()) {
+                            Some(found) => found.1.clone(),
+                            None => {
+                                let printable_labels = elems
+                                    .iter()
+                                    .map(|el| match el.0.clone() {
+                                        Some(label) => format!("{label}: {}", el.1),
+                                        None => format!("{}", el.1)
+                                    })
+                                    .collect::<Vec<_>>()
+                                    .join(", ");
+
+                                self.errors.push(TypeError::UnknownArgumentLabel {
+                                    name: printable_labels,
+                                    label: name.clone(),
+                                    span: *span,
+                                });
+
+                                Ty::Error
+                            }
+                        }
+                    }
                     Ty::Instantiated { name: s, args } => {
                         let sig = if let Some(sig) = self.structs.get(&s) {
                             sig
@@ -1730,12 +1755,12 @@ impl Checker {
                                         ),
                                         span: *pat_span,
                                     });
-                                } else if name != "_" {
-                                    self.errors.push(TypeError::UnknownName {
-                                        name: name.clone(),
-                                        span: *pat_span,
-                                    });
                                 }
+                            } else if name != "_" {
+                                self.errors.push(TypeError::UnknownName {
+                                    name: name.clone(),
+                                    span: *pat_span,
+                                });
                             }
                         }
 
@@ -2113,22 +2138,21 @@ impl Checker {
 
                 let mut last_ty = Ty::Unit;
 
+                let mut typed_body = Vec::new();
+
                 for stmt in body {
-                    match stmt {
-                        Statement::Expression { expression, .. } => {
-                            last_ty = self.infer(expression, None);
-                        }
-                        _ => {
-                            self.check_stmt(stmt);
-                        }
-                    }
+                    if let Statement::Expression { expression, .. } = stmt {
+                        last_ty = self.infer(expression, None);
+                    };
+
+                    typed_body.push(self.check_stmt(stmt));
                 }
 
                 self.env.pop();
 
                 TypedExpr {
                     kind: TypedExprKind::Block {
-                        body: body.iter().map(|s| self.check_stmt(s)).collect(),
+                        body: typed_body,
                     },
                     ty: last_ty,
                     span: *span,
