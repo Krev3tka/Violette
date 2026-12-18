@@ -149,4 +149,10 @@ pub enum TypeError {
     Unreachable {
         span: Span,
     },
+
+    TupleIndexOutOfRange {
+        len: usize,
+        index: usize,
+        span: Span,
+    }
 }

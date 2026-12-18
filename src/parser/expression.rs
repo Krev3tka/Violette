@@ -998,6 +998,7 @@ impl Parser {
 
         let name = match self.current_token.token.clone() {
             Token::LowerIdent(name) | Token::UpperIdent(name) => name,
+            Token::Int(index) => index.to_string(),
             _ => {
                 return Err(ParseError::ExpectedIdentifier {
                     context: "after '.' in field access",

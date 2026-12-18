@@ -611,28 +611,6 @@ impl Checker {
                             *inner.clone()
                         }
                     }
-                    Ty::Tuple(ref tys) => {
-                        if is_slice {
-                            self.errors.push(TypeError::Unsupported {
-                                desc: "Range expression indexing on tuples".to_string(),
-                                span: typed_index.span,
-                            });
-                            Ty::Error
-                        } else {
-                            if let TypedExprKind::IntLiteral { val, .. } = typed_index.kind
-                                && 0 <= val
-                                && val < tys.len() as isize
-                            {
-                                tys[val as usize].1.clone()
-                            } else {
-                                self.errors.push(TypeError::Unsupported {
-                                    desc: "Indexing not by integer".to_string(),
-                                    span: typed_index.span,
-                                });
-                                Ty::Error
-                            }
-                        }
-                    }
                     Ty::String => {
                         if is_slice {
                             Ty::String
@@ -1233,27 +1211,44 @@ impl Checker {
                         }
                     },
                     Ty::Tuple(elems) => {
-                        match elems
-                            .iter()
-                            .find(|elem| elem.0.is_some() && elem.0.clone().unwrap() == name.clone()) {
-                            Some(found) => found.1.clone(),
-                            None => {
-                                let printable_labels = elems
-                                    .iter()
-                                    .map(|el| match el.0.clone() {
-                                        Some(label) => format!("{label}: {}", el.1),
-                                        None => format!("{}", el.1)
-                                    })
-                                    .collect::<Vec<_>>()
-                                    .join(", ");
-
-                                self.errors.push(TypeError::UnknownArgumentLabel {
-                                    name: printable_labels,
-                                    label: name.clone(),
+                        if let Ok(idx) = name.parse::<usize>() {
+                            if let Some((_, ty)) = elems.get(idx) {
+                                ty.clone()
+                            } else {
+                                self.errors.push(TypeError::TupleIndexOutOfRange {
+                                    len: elems.len(),
+                                    index: idx,
                                     span: *span,
                                 });
 
                                 Ty::Error
+                            }
+                        } else {
+                            match elems
+                                .iter()
+                                .find(|(label, _)|
+                                    label.is_some() && label.clone().unwrap() == name.clone()
+                                )
+                            {
+                                Some(found) => found.1.clone(),
+                                None => {
+                                    let printable_labels = elems
+                                        .iter()
+                                        .map(|el| match el.0.clone() {
+                                            Some(label) => format!("{label}: {}", el.1),
+                                            None => format!("{}", el.1)
+                                        })
+                                        .collect::<Vec<_>>()
+                                        .join(", ");
+
+                                    self.errors.push(TypeError::UnknownArgumentLabel {
+                                        name: printable_labels,
+                                        label: name.clone(),
+                                        span: *span,
+                                    });
+
+                                    Ty::Error
+                                }
                             }
                         }
                     }

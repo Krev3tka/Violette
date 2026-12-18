@@ -733,12 +733,15 @@ impl Codegen {
                     ));
                 }
 
-                if let Ty::Tuple(elems) = &object.ty
-                    && let Some(idx) =
+                if let Ty::Tuple(elems) = &object.ty {
+                    if let Some(idx) =
                         elems
                             .iter()
                             .position(|(label, _)| label.as_deref() == Some(name.as_str())) {
-                    return Ok(format!("{}._{}", self.emit_expression(object)?, idx))
+                        return Ok(format!("{}._{}", self.emit_expression(object)?, idx))
+                    } else if let Ok(index) = name.parse::<usize>() {
+                        return Ok(format!("{}._{}", self.emit_expression(object)?, index))
+                    }
                 }
 
                 format!("{}.{}", self.emit_expression(object)?, name)
