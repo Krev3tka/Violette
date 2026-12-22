@@ -1,4 +1,4 @@
-let users: [](Int, String) = [
+let users: [](id: Int, name: String) = [
     (1, "Alice"),
     (2, "Bob"),
     (3, "Charlie")
@@ -7,7 +7,7 @@ let users: [](Int, String) = [
 for i in 0..<users.len {
     let u = users[i]
     print("ID: ")
-    print(u[0])
+    print(u.id)
     print(", Name: ")
-    println(u[1])
+    println(u.name)
 }

@@ -78,7 +78,11 @@ impl fmt::Display for Ty {
                 "({})",
                 inner
                     .iter()
-                    .map(|ty| ty.1.to_string())
+                    .map(|(label, ty)| if label.is_some() {
+                        format!("{}: {}", label.as_ref().unwrap(), ty)
+                    } else {
+                        format!("{}", ty)
+                    })
                     .collect::<Vec<_>>()
                     .join(", ")
             ),

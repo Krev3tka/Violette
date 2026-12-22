@@ -122,10 +122,26 @@ impl Checker {
                                 self.expect(&typed.ty, &exp_ty.1, elem.span);
 
                                 typed_values.push(typed.clone());
+
+                                let final_label = match (&elem.label, &exp_ty.0) {
+                                    (None, exp_label) => exp_label.clone(),
+                                    (Some(act_label), None) => Some(act_label.clone()),
+                                    (Some(act_label), Some(exp_label)) if act_label == exp_label => Some(act_label.clone()),
+                                    (Some(act_label), Some(exp_label)) => {
+                                        self.errors.push(TypeError::UnknownArgumentLabel {
+                                            name: format!("tuple expected `{exp_label}`"),
+                                            label: act_label.clone(),
+                                            span: elem.span,
+                                        });
+
+                                        Some(exp_label.clone())
+                                    }
+                                };
+
                                 if saved_err_count != self.errors.len() {
                                     elem_tys.push(exp_ty.clone());
                                 } else {
-                                    elem_tys.push((elem.label.clone(), typed.ty.clone()));
+                                    elem_tys.push((final_label, typed.ty.clone()));
                                 }
                             };
                         }
@@ -921,32 +937,6 @@ impl Checker {
                             span: *span,
                         }
                     }
-                }
-            }
-            Expression::NumberedParam { index, span } => {
-                let arg_name = format!("_arg_{}", index);
-
-                let (ty, is_ref) = match self.env.lookup(&arg_name) {
-                    Some(entity) => (entity.ty.clone(), false),
-                    None => {
-                        self.errors.push(TypeError::Unsupported {
-                            desc: format!(
-                                "Numbered parameter `#{}` used outside of lambda block",
-                                index
-                            ),
-                            span: *span,
-                        });
-                        (Ty::Error, false)
-                    }
-                };
-
-                TypedExpr {
-                    kind: TypedExprKind::Identifier {
-                        name: arg_name,
-                        is_ref,
-                    },
-                    ty,
-                    span: *span,
                 }
             }
             Expression::Lambda {
@@ -2159,9 +2149,6 @@ impl Checker {
     #[allow(dead_code)]
     pub fn collect_expr_params(&self, expr: &Expression, set: &mut HashSet<u8>) {
         match expr {
-            Expression::NumberedParam { index, .. } => {
-                set.insert(*index);
-            }
             Expression::Infix { left, right, .. } => {
                 self.collect_expr_params(left.as_ref(), set);
                 self.collect_expr_params(right.as_ref(), set);

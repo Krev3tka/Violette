@@ -1,25 +1,17 @@
 func main () {
-    let add: func(Int, Int) -> Int = { #0 + #1 }
+    let add: func(Int, Int) -> Int = \a, b -> { a + b }
 
-    let subtract: func(Float64, Float64) -> Float64 = {
-        let a = #0
-        let b = #1
+    let subtract: func(Float64, Float64) -> Float64 = λa, b -> a - b
 
-        a - b
+    let multiply: func(Int, Int) -> Int = \a, b -> {
+        println("First multiplier: " + a.toString())
+        println("Second multiplier: " + b.toString())
+
+        a * b
     }
 
-    let multiply: func(Int, Int) -> Int = {
-        let x = #0
-        let y = #1
-
-        println("First multiplier: " + x.toString())
-        println("Second multiplier: " + y.toString())
-
-        x * y
-    }
-
-    let div = {
-        return #0 / #1
+    let div = \x: Int, y: Int -> {
+        return x / y
     }(125, 5)
 
     println(add(5, 7))

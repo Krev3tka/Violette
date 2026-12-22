@@ -245,11 +245,11 @@ pub enum Token {
     /// Backslash operator `\`
     BackSlash,
 
+    /// Lambda symbol `λ`. Used for lambdas, which is very unexpected
+    Lambda,
+
     /// Arrow operator `->`
     Arrow,
-
-    /// Lambda numbered parameter, e.g. `#0`, `#1`
-    HashTagNum(u8),
 
     /// Keyword `using`
     Using,

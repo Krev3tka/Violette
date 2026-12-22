@@ -111,11 +111,6 @@ pub enum Expression {
         span: Span,
     },
 
-    NumberedParam {
-        index: u8,
-        span: Span,
-    },
-
     Lambda {
         params: Vec<FuncParam>,
         return_type: Option<Type>,
@@ -536,15 +531,6 @@ impl Parser {
                     }
                 }
             }
-            Token::HashTagNum(idx) => {
-                let span = self.current_token.span;
-
-                let index = *idx;
-
-                // self.next_token();
-
-                Expression::NumberedParam { index, span }
-            }
             Token::LeftBrace => {
                 let start_span = self.current_token.span;
                 self.next_token();
@@ -602,6 +588,7 @@ impl Parser {
             }
             Token::If => self.parse_if_expression()?,
             Token::Match => self.parse_match_expression()?,
+            Token::BackSlash | Token::Lambda => self.parse_lambda()?,
             _ => return Err(self.unexpected(&self.current_token)),
         };
 
@@ -1191,7 +1178,11 @@ impl Parser {
     pub fn parse_lambda(&mut self) -> Result<Expression, ParseError> {
         let start_span = self.current_token.span;
 
-        self.expect(Token::BackSlash, self.unexpected(&self.current_token))?;
+        if !matches!(self.current_token.token.clone(), Token::Lambda | Token::BackSlash) {
+            return Err(self.unexpected(&self.current_token));
+        }
+
+        self.next_token();
 
         let mut params = Vec::new();
 
@@ -1199,7 +1190,7 @@ impl Parser {
 
         while !matches!(
             self.current_token.token,
-            Token::FatArrow | Token::RightParen | Token::Arrow
+            Token::FatArrow | Token::RightParen | Token::Eof | Token::Arrow
         ) {
             let param_start_span = self.current_token.span;
 
@@ -1207,6 +1198,7 @@ impl Parser {
 
             if let Token::Var = self.current_token.token {
                 kind = BindingKind::Var;
+                self.next_token();
             }
 
             let name = match self.current_token.token.clone() {
@@ -1264,19 +1256,9 @@ impl Parser {
             }
         }
 
-        if matches!(self.current_token.token, Token::Arrow) {
-            self.next_token();
-
-            let ty = self.parse_type()?;
-            return_type = Some(ty);
-        }
-
         self.expect(
-            Token::FatArrow,
-            ParseError::ExpectedFatArrow {
-                found: self.current_token.token.clone(),
-                span: self.current_token.span,
-            },
+            Token::Arrow,
+            self.unexpected(&self.current_token),
         )?;
 
         let body = if matches!(self.current_token.token, Token::LeftBrace) {
@@ -1291,12 +1273,23 @@ impl Parser {
             }]
         };
 
-        Ok(Expression::Lambda {
+        let lambda = Expression::Lambda {
             params,
             return_type,
             body,
             span: start_span,
-        })
+        };
+
+        if matches!(self.current_token.token, Token::LeftParen) {
+            let args = self.parse_call_args()?;
+            Ok(Expression::Call {
+                function: Box::new(lambda),
+                args,
+                span: start_span.merge(&self.current_token.span),
+            })
+        } else {
+            Ok(lambda)
+        }
     }
 
     pub fn parse_right_section(
@@ -1521,7 +1514,6 @@ impl Expression {
             Expression::Lambda { span, .. } => *span,
             Expression::Range { span, .. } => *span,
             Expression::If { span, .. } => *span,
-            Expression::NumberedParam { span, .. } => *span,
         }
     }
 }

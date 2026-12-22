@@ -201,8 +201,8 @@ mod lexing_tests {
     #[test]
     fn lambda_params_check() {
         let input = "
-        let lambda1 = { #0 + #1 }
-        let lambdaManyParams = { #0 + #1 * #102 }";
+        let lambda1 = λx -> x * x
+        let lambdaManyParams = \\x, y, z -> x + y * z";
 
         assert_tokens(
             input,
@@ -211,22 +211,28 @@ mod lexing_tests {
                 Token::Let,
                 Token::LowerIdent("lambda1".to_string()),
                 Token::Assign,
-                Token::LeftBrace,
-                Token::HashTagNum(0),
-                Token::Add,
-                Token::HashTagNum(1),
-                Token::RightBrace,
+                Token::Lambda,
+                Token::LowerIdent("x".to_string()),
+                Token::Arrow,
+                Token::LowerIdent("x".to_string()),
+                Token::Multiply,
+                Token::LowerIdent("x".to_string()),
                 Token::Newline,
                 Token::Let,
                 Token::LowerIdent("lambdaManyParams".to_string()),
                 Token::Assign,
-                Token::LeftBrace,
-                Token::HashTagNum(0),
+                Token::BackSlash,
+                Token::LowerIdent("x".to_string()),
+                Token::Comma,
+                Token::LowerIdent("y".to_string()),
+                Token::Comma,
+                Token::LowerIdent("z".to_string()),
+                Token::Arrow,
+                Token::LowerIdent("x".to_string()),
                 Token::Add,
-                Token::HashTagNum(1),
+                Token::LowerIdent("y".to_string()),
                 Token::Multiply,
-                Token::HashTagNum(102),
-                Token::RightBrace,
+                Token::LowerIdent("z".to_string()),
                 Token::Eof,
             ],
         )

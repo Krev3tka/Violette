@@ -57,6 +57,7 @@ var ExpectedOutputs = map[string]string{
 	"if_else.vio":         "36\n10.648\n361",
 	"if_if_was_expr.vio":  "1\n-1\n0",
 	"key_value_struct_generics.vio": "3",
+	"labeled_tuple_elems.vio": "1\n9",
 	"lambda_with_no_params_at_all.vio": "42\n42",
 	"lambdas_like_in_haskell.vio": "10\n42",
 	"long_expr_in_lambda.vio": "true",

@@ -245,9 +245,6 @@ impl ClearSpan for Expression {
                 *closing_span = None;
                 *span = Span::default();
             }
-            Expression::NumberedParam { span, .. } => {
-                *span = Span::default();
-            }
         }
     }
 }
