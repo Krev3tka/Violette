@@ -409,15 +409,16 @@ impl Parser {
                         }
                     }
                     _ => {
-                        let first_label =
-                            if let Token::LowerIdent(first_label) = self.current_token.token.clone() &&
-                                matches!(self.peek_token.token, Token::Colon) {
-                                self.next_token();
-                                self.next_token();
-                                Some(first_label)
-                            } else {
-                                None
-                            };
+                        let first_label = if let Token::LowerIdent(first_label) =
+                            self.current_token.token.clone()
+                            && matches!(self.peek_token.token, Token::Colon)
+                        {
+                            self.next_token();
+                            self.next_token();
+                            Some(first_label)
+                        } else {
+                            None
+                        };
 
                         let first = self.parse_expression(Lowest)?;
                         self.skip_terminators();
@@ -449,15 +450,16 @@ impl Parser {
                                 let saved = self.allowed_bare_sections;
                                 self.allowed_bare_sections = true;
 
-                                let label =
-                                    if let Token::LowerIdent(label) = self.current_token.token.clone()
-                                        && matches!(self.peek_token.token, Token::Colon) {
-                                        self.next_token();
-                                        self.next_token();
-                                        Some(label)
-                                    } else {
-                                        None
-                                    };
+                                let label = if let Token::LowerIdent(label) =
+                                    self.current_token.token.clone()
+                                    && matches!(self.peek_token.token, Token::Colon)
+                                {
+                                    self.next_token();
+                                    self.next_token();
+                                    Some(label)
+                                } else {
+                                    None
+                                };
 
                                 let elem_value = self.parse_expression(Lowest)?;
 
@@ -648,7 +650,7 @@ impl Parser {
 
                     let middle = self.parse_expression(peek_prec)?;
 
-                    if matches!(self.peek_token.token.clone(), | Token::Less|  Token::Greater
+                    if matches!(self.peek_token.token.clone(), |Token::Less| Token::Greater
                         | Token::LessOrEquals
                         | Token::GreaterOrEquals)
                     {
@@ -1178,7 +1180,10 @@ impl Parser {
     pub fn parse_lambda(&mut self) -> Result<Expression, ParseError> {
         let start_span = self.current_token.span;
 
-        if !matches!(self.current_token.token.clone(), Token::Lambda | Token::BackSlash) {
+        if !matches!(
+            self.current_token.token.clone(),
+            Token::Lambda | Token::BackSlash
+        ) {
             return Err(self.unexpected(&self.current_token));
         }
 
@@ -1186,7 +1191,7 @@ impl Parser {
 
         let mut params = Vec::new();
 
-        let mut return_type = None;
+        let return_type = None;
 
         while !matches!(
             self.current_token.token,
@@ -1256,10 +1261,7 @@ impl Parser {
             }
         }
 
-        self.expect(
-            Token::Arrow,
-            self.unexpected(&self.current_token),
-        )?;
+        self.expect(Token::Arrow, self.unexpected(&self.current_token))?;
 
         let body = if matches!(self.current_token.token, Token::LeftBrace) {
             self.next_token();

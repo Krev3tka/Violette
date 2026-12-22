@@ -223,7 +223,9 @@ pub fn compile(command: &str, file: &str) {
                                     filtered.push(s.clone());
                                 }
                             }
-                            Statement::Method { obj_name: _, name, .. } => {
+                            Statement::Method {
+                                obj_name: _, name, ..
+                            } => {
                                 let key = format!("{:?}.{}", target, name);
 
                                 if imported_symbols.insert(key.clone()) {

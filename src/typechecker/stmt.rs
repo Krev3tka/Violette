@@ -385,7 +385,12 @@ impl Checker {
                 let err_span = type_span;
                 self.expect(&typed_val.ty, &expected, *err_span);
 
-                self.defined(name.clone(), expected.clone(), BindingKind::Const, stmt.span());
+                self.defined(
+                    name.clone(),
+                    expected.clone(),
+                    BindingKind::Const,
+                    stmt.span(),
+                );
 
                 TypedStmt {
                     kind: TypedStmtKind::Const {
@@ -427,7 +432,9 @@ impl Checker {
             Statement::Return { value, span } => {
                 let cur_ref = &self.current_ret.clone();
 
-                let val = value.as_ref().map(|expr| self.check_expr(expr, Some(cur_ref)));
+                let val = value
+                    .as_ref()
+                    .map(|expr| self.check_expr(expr, Some(cur_ref)));
 
                 self.expect(
                     &if let Some(v) = val.clone() {

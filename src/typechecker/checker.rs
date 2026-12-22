@@ -261,7 +261,10 @@ impl Checker {
                         Ty::Sized { signed: true } => "int".to_string(),
                         Ty::Sized { signed: false } => "uint".to_string(),
                         Ty::Int { signed: true, bits } => format!("int{bits}"),
-                        Ty::Int { signed: false, bits, } => format!("uint{bits}"),
+                        Ty::Int {
+                            signed: false,
+                            bits,
+                        } => format!("uint{bits}"),
                         Ty::Float { bits } => format!("float{bits}"),
                         Ty::String => "string".to_string(),
                         Ty::Char => "char".to_string(),
@@ -485,10 +488,11 @@ impl Checker {
 
             Type::Array(inner) => Ty::Array(Box::new(self.resolve(inner.as_ref()))),
 
-            Type::Tuple(inner) => Ty::Tuple(inner
-                .iter()
-                .map(|t| (t.0.clone(), self.resolve(&t.1)))
-                .collect()
+            Type::Tuple(inner) => Ty::Tuple(
+                inner
+                    .iter()
+                    .map(|t| (t.0.clone(), self.resolve(&t.1)))
+                    .collect(),
             ),
 
             Type::Fn { params, ret } => Ty::Fn {

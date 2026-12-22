@@ -74,7 +74,10 @@ impl Codegen {
             Ty::Sized { signed: true } => "intptr_t".to_string(),
             Ty::Sized { signed: false } => "uintptr_t".to_string(),
             Ty::Int { bits, signed: true } => format!("int{bits}_t"),
-            Ty::Int { bits, signed: false, } => format!("uint{bits}_t"),
+            Ty::Int {
+                bits,
+                signed: false,
+            } => format!("uint{bits}_t"),
             Ty::Float { bits: 32 } => "float".to_string(),
             Ty::Float { bits: 64 } => "double".to_string(),
             Ty::Bool => "bool".to_string(),
@@ -88,10 +91,7 @@ impl Codegen {
                 format!("VioSlice_{}", inner_c)
             }
             Ty::Tuple(inner) => {
-                let inner_c = inner
-                    .iter()
-                    .map(|t| self.c_type(&t.1))
-                    .collect::<Vec<_>>();
+                let inner_c = inner.iter().map(|t| self.c_type(&t.1)).collect::<Vec<_>>();
 
                 self.tuple_types.insert(inner_c.clone());
 
@@ -734,13 +734,13 @@ impl Codegen {
                 }
 
                 if let Ty::Tuple(elems) = &object.ty {
-                    if let Some(idx) =
-                        elems
-                            .iter()
-                            .position(|(label, _)| label.as_deref() == Some(name.as_str())) {
-                        return Ok(format!("{}._{}", self.emit_expression(object)?, idx))
+                    if let Some(idx) = elems
+                        .iter()
+                        .position(|(label, _)| label.as_deref() == Some(name.as_str()))
+                    {
+                        return Ok(format!("{}._{}", self.emit_expression(object)?, idx));
                     } else if let Ok(index) = name.parse::<usize>() {
-                        return Ok(format!("{}._{}", self.emit_expression(object)?, index))
+                        return Ok(format!("{}._{}", self.emit_expression(object)?, index));
                     }
                 }
 
@@ -1297,13 +1297,13 @@ impl Codegen {
                 }
 
                 let mut res = Vec::new();
-                
+
                 res.push(format!(
                     "typedef enum {{\n    {}\n}} {};\n",
                     c_cases.join(",\n    "),
                     tag_name
                 ));
-                
+
                 if union_states.is_empty() {
                     res.push(format!(
                         "typedef struct {{\n    {} tag;\n}} {};\n",

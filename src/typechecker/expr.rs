@@ -126,7 +126,11 @@ impl Checker {
                                 let final_label = match (&elem.label, &exp_ty.0) {
                                     (None, exp_label) => exp_label.clone(),
                                     (Some(act_label), None) => Some(act_label.clone()),
-                                    (Some(act_label), Some(exp_label)) if act_label == exp_label => Some(act_label.clone()),
+                                    (Some(act_label), Some(exp_label))
+                                        if act_label == exp_label =>
+                                    {
+                                        Some(act_label.clone())
+                                    }
                                     (Some(act_label), Some(exp_label)) => {
                                         self.errors.push(TypeError::UnknownArgumentLabel {
                                             name: format!("tuple expected `{exp_label}`"),
@@ -1214,19 +1218,16 @@ impl Checker {
                                 Ty::Error
                             }
                         } else {
-                            match elems
-                                .iter()
-                                .find(|(label, _)|
-                                    label.is_some() && label.clone().unwrap() == name.clone()
-                                )
-                            {
+                            match elems.iter().find(|(label, _)| {
+                                label.is_some() && label.clone().unwrap() == name.clone()
+                            }) {
                                 Some(found) => found.1.clone(),
                                 None => {
                                     let printable_labels = elems
                                         .iter()
                                         .map(|el| match el.0.clone() {
                                             Some(label) => format!("{label}: {}", el.1),
-                                            None => format!("{}", el.1)
+                                            None => format!("{}", el.1),
                                         })
                                         .collect::<Vec<_>>()
                                         .join(", ");
@@ -2136,9 +2137,7 @@ impl Checker {
                 self.env.pop();
 
                 TypedExpr {
-                    kind: TypedExprKind::Block {
-                        body: typed_body,
-                    },
+                    kind: TypedExprKind::Block { body: typed_body },
                     ty: last_ty,
                     span: *span,
                 }

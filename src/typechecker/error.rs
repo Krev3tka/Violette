@@ -154,5 +154,5 @@ pub enum TypeError {
         len: usize,
         index: usize,
         span: Span,
-    }
+    },
 }

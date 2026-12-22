@@ -79,15 +79,15 @@ impl Parser {
 
             if !matches!(self.current_token.token, Token::RightParen) {
                 loop {
-                    let label =
-                        if let Token::LowerIdent(label) = self.current_token.token.clone()
-                            && matches!(self.peek_token.token, Token::Colon) {
-                            self.next_token();
-                            self.next_token();
-                            Some(label)
-                        } else {
-                            None
-                        };
+                    let label = if let Token::LowerIdent(label) = self.current_token.token.clone()
+                        && matches!(self.peek_token.token, Token::Colon)
+                    {
+                        self.next_token();
+                        self.next_token();
+                        Some(label)
+                    } else {
+                        None
+                    };
 
                     types.push((label, self.parse_type()?));
                     if matches!(self.current_token.token, Token::Comma) {
