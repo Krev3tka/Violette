@@ -1,5 +1,6 @@
 use crate::lexer::span::Span;
 use crate::lexer::token::Token;
+use crate::parser::ParseError::{ExpectedComma, ExpectedIdentifier};
 use crate::parser::Precedence::Lowest;
 use crate::parser::parser::{MAX_DEPTH, Parser};
 use crate::parser::program::ImportItem;
@@ -96,7 +97,6 @@ pub enum Statement {
     Method {
         name: String,
         obj_name: String,
-        obj_span: Span,
         obj_type: Type,
         is_ref_obj: bool,
         params: Vec<FuncParam>,
@@ -107,7 +107,9 @@ pub enum Statement {
     },
 
     Extend {
+        obj_name: String,
         target: Type,
+        obj_span: Span,
         methods: Vec<Statement>,
         span: Span,
     },
@@ -528,80 +530,12 @@ impl Parser {
         })
     }
 
-    pub fn parse_function(&mut self, mut obj_type: Option<Type>) -> Result<Statement, ParseError> {
+    pub fn parse_function(&mut self, obj_type: Option<Type>) -> Result<Statement, ParseError> {
         let mut span = self.current_token.span;
 
         self.expect(Token::Func, self.unexpected(&self.current_token))?;
 
         let mut is_method = false;
-        let mut obj_name = String::new();
-        let mut obj_span = Span::default();
-        let mut is_ref = false;
-
-        if matches!(self.current_token.token.clone(), Token::LeftParen) {
-            is_method = true;
-            let open_paren_obj_tok = self.current_token.token.clone();
-            let open_paren_obj_span = self.current_token.span;
-            self.next_token();
-
-            obj_name = match self.current_token.token.clone() {
-                Token::LowerIdent(name) => name,
-                Token::UpperIdent(_) => {
-                    return Err(ParseError::ExpectedLowercaseIdent {
-                        context: "after 'func'",
-                        span: self.current_token.span,
-                    });
-                }
-                _ => {
-                    return Err(ParseError::ExpectedIdentifier {
-                        context: "after 'func'",
-                        found: self.current_token.token.clone(),
-                        span: self.current_token.span,
-                    });
-                }
-            };
-
-            obj_span = self.current_token.span;
-
-            self.next_token();
-
-            self.expect(
-                Token::Colon,
-                ParseError::ExpectedColon {
-                    context: "in object type annotation",
-                    found: self.current_token.token.clone(),
-                    span: self.current_token.span,
-                },
-            )?;
-
-            is_ref = if matches!(self.current_token.token.clone(), Token::BitAnd) {
-                self.next_token();
-                true
-            } else {
-                false
-            };
-
-            let mut receiver_type = self.parse_type()?;
-
-            if matches!(receiver_type, Type::SelfTy)
-                && let Some(ref target) = obj_type
-            {
-                receiver_type = target.clone();
-            }
-
-            obj_type = Some(receiver_type);
-
-            self.expect(
-                Token::RightParen,
-                ParseError::UnclosedDelimiter {
-                    open_token: Box::new(open_paren_obj_tok),
-                    open_span: open_paren_obj_span,
-                    expected_token: Box::new(Token::RightParen),
-                    found_tok: Box::new(self.current_token.token.clone()),
-                    found_span: self.current_token.span,
-                },
-            )?;
-        }
 
         let name = match self.current_token.token.clone() {
             Token::LowerIdent(fun_name) => fun_name,
@@ -671,7 +605,111 @@ impl Parser {
         let open_paren_span = self.current_token.span;
 
         self.expect(Token::LeftParen, self.unexpected(&self.current_token))?;
-        let params = self.parse_func_params()?;
+
+        let mut params = vec![];
+        let mut is_ref = false;
+
+        if !matches!(self.current_token.token.clone(), Token::RightParen) {
+            let start_span = self.current_token.span;
+
+            is_ref = if matches!(self.current_token.token.clone(), Token::BitAnd) {
+                self.next_token();
+                true
+            } else {
+                false
+            };
+
+            let first_kind = if matches!(self.current_token.token.clone(), Token::Var) {
+                self.next_token();
+                BindingKind::Var
+            } else {
+                BindingKind::Param
+            };
+
+            let mut annotated_name = String::new();
+            let mut param_name = String::new();
+
+            if let Token::LowerIdent(annotated) = self.current_token.token.clone()
+                && let Token::LowerIdent(name) = self.peek_token.token.clone()
+            {
+                annotated_name = annotated;
+                param_name = name;
+
+                self.next_token();
+                self.next_token();
+            } else if !matches!(self.current_token.token.clone(), Token::RightParen) {
+                param_name = match self.current_token.token.clone() {
+                    Token::LowerIdent(name) => name,
+                    _ => {
+                        return Err(ParseError::ExpectedIdentifier {
+                            context: "in function parameter",
+                            found: self.current_token.token.clone(),
+                            span: self.current_token.span,
+                        });
+                    }
+                };
+
+                annotated_name = "_".to_string();
+                self.next_token();
+            }
+
+            let first_type;
+
+            if !matches!(self.current_token.token.clone(), Token::RightParen) {
+                if matches!(self.current_token.token.clone(), Token::Colon) {
+                    self.next_token();
+                    if matches!(self.current_token.token.clone(), Token::BitAnd) {
+                        is_ref = true;
+                        self.next_token();
+                    }
+
+                    first_type = Some(self.parse_type()?);
+                } else {
+                    is_method = true;
+                    first_type = obj_type;
+                }
+
+                start_span.merge(&self.current_token.span);
+
+                if !matches!(self.current_token.token.clone(), Token::RightParen) {
+                    self.expect(
+                        Token::Comma,
+                        ExpectedComma {
+                            context: "after function parameter type",
+                            found: self.current_token.token.clone(),
+                            span: self.current_token.span,
+                        },
+                    )?;
+                }
+
+                let rest_params = self.parse_func_params()?;
+
+                params = {
+                    let mut first = vec![FuncParam {
+                        name: param_name.clone(),
+                        annotated_name,
+                        param_type: first_type.unwrap(),
+                        span: start_span,
+                        kind: first_kind,
+                        is_ref,
+                    }];
+
+                    first.extend(rest_params.clone());
+
+                    first
+                };
+            } else {
+                is_method = true;
+                params = vec![FuncParam {
+                    name: param_name.clone(),
+                    annotated_name,
+                    param_type: Type::SelfTy,
+                    span: start_span,
+                    kind: first_kind,
+                    is_ref,
+                }];
+            }
+        }
 
         span = span.merge(&self.current_token.span);
         self.expect(
@@ -721,10 +759,9 @@ impl Parser {
                 })
             } else {
                 Ok(Statement::Method {
-                    obj_name,
-                    obj_span,
-                    obj_type: obj_type.unwrap(),
                     is_ref_obj: is_ref,
+                    obj_name: params.remove(0).name.clone(),
+                    obj_type: Type::SelfTy,
                     name,
                     params,
                     return_type,
@@ -742,11 +779,10 @@ impl Parser {
 
         if is_method {
             Ok(Statement::Method {
-                obj_name,
-                obj_span,
-                obj_type: obj_type.unwrap(),
                 name,
                 is_ref_obj: is_ref,
+                obj_name: params.remove(0).name.clone(),
+                obj_type: Type::SelfTy,
                 params,
                 return_type,
                 body,
@@ -1090,7 +1126,34 @@ impl Parser {
 
         self.expect(Token::Extend, self.unexpected(&self.current_token))?;
 
+        let mut obj_span = self.current_token.span;
+
+        let obj_name = match self.current_token.token.clone() {
+            Token::LowerIdent(name) => name.clone(),
+            _ => {
+                return Err(ExpectedIdentifier {
+                    context: "in `extend` header",
+                    found: self.current_token.token.clone(),
+                    span: self.current_token.span,
+                });
+            }
+        };
+
+        self.next_token();
+
+        self.expect(
+            Token::Colon,
+            ParseError::ExpectedColon {
+                context: "after object name in `extend`",
+                found: self.current_token.token.clone(),
+                span: self.current_token.span,
+            },
+        )?;
+
         let target = self.parse_type()?;
+
+        obj_span = obj_span.merge(&self.current_token.span);
+
         self.skip_terminators();
 
         let end_span = self.current_token.span;
@@ -1131,6 +1194,8 @@ impl Parser {
         )?;
 
         Ok(Statement::Extend {
+            obj_name,
+            obj_span,
             target,
             methods,
             span: start_span.merge(&end_span),

@@ -18,23 +18,23 @@ struct Transaction {
     is_closed: Bool,
 }
 
-extend Database {
-    func (db: &Self) close() {}
+extend db: Database {
+    func close(&db) {}
 
-    func (db: &Database) begin_transaction() -> Transaction =
+    func begin_transaction(&db) -> Transaction =
         Transaction { is_closed: true }
 }
 
-extend Transaction {
-    func (tx: Transaction) rollback() {}
+extend tx: Transaction {
+    func rollback(tx) {}
 
-    func (tx: Transaction) acquire_lock() -> Lock = Lock{}
+    func acquire_lock(tx) -> Lock = Lock{}
 }
 
 struct Lock {}
 
-extend Lock {
-    func (l: Lock) release() {}
+extend l: Lock {
+    func release(l) {}
 }
 
 func main() {

@@ -460,6 +460,7 @@ impl Checker {
             } => {
                 let ret = return_type.as_ref().map_or(Ty::Unit, |t| self.resolve(t));
                 let sig = FnSig {
+                    extend_receiver: None,
                     generic_params: vec![],
                     params: params
                         .iter()
@@ -579,9 +580,11 @@ impl Checker {
             }
             Statement::Struct { .. } => self.check_struct(stmt),
             Statement::Extend {
+                obj_name,
                 target,
                 methods,
                 span,
+                ..
             } => {
                 let target = self.resolve(target);
 
@@ -592,21 +595,7 @@ impl Checker {
                 for method in methods {
                     if matches!(method, Statement::Func { .. }) {
                         typed_methods.push(self.check_fn(method));
-                    } else if let Statement::Method {
-                        obj_type, obj_span, ..
-                    } = method
-                    {
-                        let receiver = self.resolve(obj_type);
-
-                        if receiver != target {
-                            self.errors.push(TypeError::Mismatch {
-                                expected: Box::new(target.clone()),
-                                found: receiver,
-                                span: *obj_span,
-                                annotation_span: Box::new(self.current_type_span),
-                            });
-                        }
-
+                    } else if let Statement::Method { .. } = method {
                         typed_methods.push(self.check_fn(method));
                     }
                 }
@@ -615,6 +604,7 @@ impl Checker {
 
                 TypedStmt {
                     kind: TypedStmtKind::Extend {
+                        obj_name: obj_name.clone(),
                         target,
                         methods: typed_methods,
                     },

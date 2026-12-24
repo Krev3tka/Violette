@@ -1,5 +1,5 @@
-extend []Int {
-    func (arr: Self) binarySearch(target: Int) -> (Int, Bool) {
+extend arr: []Int {
+    func binarySearch(arr, target: Int) -> (Int, Bool) {
         var left = 0
         var right = arr.len - 1
 

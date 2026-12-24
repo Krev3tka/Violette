@@ -455,6 +455,33 @@ impl Diagnostics for TypeError {
                     Some("every `if` expression must have an `else` for producing value in every path no matter which branch is happening")
                 )
             }
+            TypeError::NotCallableAsMethod {
+                name,
+                extend_obj_name,
+                ty,
+                span,
+            } => {
+                let labels = &[Label::primary(
+                    *span,
+                    format!("found something named {name}, which is not callable as a method"),
+                    path.to_string(),
+                )];
+
+                let help = match extend_obj_name {
+                    Some(obj_name) => format!(
+                        "add `{obj_name}` as the first parameter: `func {name}({obj_name}, ...)`, or call it statically as `{ty}.{name}(...)`"
+                    ),
+                    None => format!("call it statically instead: `{ty}.{name}(...)`"),
+                };
+
+                self.report(
+                    path.to_string(),
+                    *span,
+                    format!("`{name}` has no receiver and cannot be called as a method on `{ty}`"),
+                    labels,
+                    Some(help.as_str()),
+                )
+            }
             TypeError::MissingArgumentLabel {
                 expected_label,
                 span,

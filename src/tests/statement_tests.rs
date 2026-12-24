@@ -396,7 +396,7 @@ if a > 7 {
 
         match stmt {
             Statement::Func { body, .. } => assert_eq!(body.len(), 2),
-            other => panic!("expected Fun, got {:?}", other),
+            other => panic!("expected func, got {:?}", other),
         }
     }
 }

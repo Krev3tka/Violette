@@ -14,6 +14,7 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug)]
 pub struct FnSig {
+    pub extend_receiver: Option<String>,
     pub generic_params: Vec<String>,
     pub params: Vec<ParamSig>,
     pub ret: Ty,
@@ -136,6 +137,7 @@ impl Checker {
                     self.funcs.insert(
                         name.clone(),
                         FnSig {
+                            extend_receiver: None,
                             generic_params: generic_params.clone(),
                             params,
                             ret,
@@ -184,6 +186,7 @@ impl Checker {
                     self.funcs.insert(
                         name.clone(),
                         FnSig {
+                            extend_receiver: None,
                             generic_params: vec![],
                             params,
                             ret,
@@ -239,9 +242,11 @@ impl Checker {
                     self.structs.insert(name.clone(), struct_sign);
                 }
                 Statement::Extend {
+                    obj_name,
                     target,
                     methods,
                     span,
+                    ..
                 } => {
                     let target_ty = self.resolve(target);
 
@@ -324,16 +329,18 @@ impl Checker {
                             self.funcs.insert(
                                 full_name,
                                 FnSig {
+                                    extend_receiver: Some(obj_name.clone()),
                                     generic_params: vec![],
                                     params: params_ty,
                                     ret: ret_ty,
                                     span: *func_span,
-                                    is_dynamic_method: false,
+                                    is_dynamic_method: params.first().is_some_and(|p| {
+                                        p.name == *obj_name && matches!(p.param_type, Type::SelfTy)
+                                    }),
                                 },
                             );
                         }
                         if let Statement::Method {
-                            obj_name,
                             name,
                             params,
                             return_type,
@@ -380,6 +387,7 @@ impl Checker {
                             self.funcs.insert(
                                 full_name,
                                 FnSig {
+                                    extend_receiver: Some(obj_name.clone()),
                                     generic_params: vec![],
                                     params: params_ty,
                                     ret: ret_ty,
@@ -480,7 +488,7 @@ impl Checker {
                 } else {
                     self.errors.push(TypeError::Unsupported {
                         desc: "`Self` can only be used inside `extend` blocks".to_string(),
-                        span: Span::default(),
+                        span: self.current_type_span.unwrap_or_default(),
                     });
                     Ty::Error
                 }

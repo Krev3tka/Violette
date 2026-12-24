@@ -1,15 +1,15 @@
 package Math
 
-extend Float64 {
-    func (n: Float64) abs() -> Float64 {
-        if n >= 0.0 {
-            return n
+extend val: Float64 {
+    func abs(val) -> Float64 {
+        if val >= 0.0 {
+            return val
         }
 
-        return -n
+        return -val
     }
 
-    func (val: Float64) sqrt() -> Float64 {
+    func sqrt(val) -> Float64 {
         if val < 0.0 {
             return -1.0
         }
@@ -32,63 +32,63 @@ extend Float64 {
         return guess
     }
 
-    func (base: Float64) pow(exp: Float64) -> Float64 {
-        return base ** exp
+    func pow(val, exp: Float64) -> Float64 {
+        return val ** exp
     }
 
-    func (n: Float64) sign() -> Int {
-        if n < 0.0 {
+    func sign(val) -> Int {
+        if val < 0.0 {
             return -1
-        } else if n == 0.0 {
+        } else if val == 0.0 {
             return 0
         }
 
         return 1
     }
 
-    func (a: Float64) hypot(b: Float64) -> Float64 {
-        return (a * a + b * b).sqrt()
+    func hypot(val, b: Float64) -> Float64 {
+        return (val * val + b * b).sqrt()
     }
 }
 
-extend Int {
-    func (n: Int) isEven() -> Bool {
-        return n % 2 == 0
+extend val: Int {
+    func isEven(val) -> Bool {
+        return val % 2 == 0
     }
 
-    func (n: Int) isOdd() -> Bool {
-        return n % 2 == 1
+    func isOdd(val) -> Bool {
+        return val % 2 == 1
     }
 
-    func (n: Int) isPositive() -> Bool {
-        return n > 0
+    func isPositive(val) -> Bool {
+        return val > 0
     }
 
-    func (n: Int) isNegative() -> Bool {
-        return n < 0
+    func isNegative(val) -> Bool {
+        return val < 0
     }
 
-    func (n: Int) isZero() -> Bool {
-        return n == 0
+    func isZero(val) -> Bool {
+        return val == 0
     }
 
-    func (this: Int) min(other: Int) -> Int {
-        if this < other {
-            return this
+    func min(val, other: Int) -> Int {
+        if val < other {
+            return val
         }
 
         return other
     }
 
-    func (this: Int) max(other: Int) -> Int {
-        if this >= other {
-            return this
+    func max(val, other: Int) -> Int {
+        if val >= other {
+            return val
         }
 
         return other
     }
 
-    func (val: Int) clamp(min: Int, max: Int) -> Int {
+    func clamp(val, min: Int, max: Int) -> Int {
         if val < min {
             return min
         }

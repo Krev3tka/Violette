@@ -56,6 +56,8 @@ fn filter_declarations(
                 target,
                 methods,
                 span,
+                obj_name,
+                obj_span,
             } => {
                 let filtered_methods: Vec<_> = methods
                     .into_iter()
@@ -79,6 +81,8 @@ fn filter_declarations(
                         target,
                         methods: filtered_methods,
                         span,
+                        obj_name,
+                        obj_span,
                     })
                 } else {
                     None
@@ -211,6 +215,8 @@ pub fn compile(command: &str, file: &str) {
                     target,
                     methods,
                     span,
+                    obj_name,
+                    obj_span,
                 } => {
                     let mut filtered = Vec::new();
 
@@ -223,9 +229,7 @@ pub fn compile(command: &str, file: &str) {
                                     filtered.push(s.clone());
                                 }
                             }
-                            Statement::Method {
-                                obj_name: _, name, ..
-                            } => {
+                            Statement::Method { name, .. } => {
                                 let key = format!("{:?}.{}", target, name);
 
                                 if imported_symbols.insert(key.clone()) {
@@ -241,6 +245,8 @@ pub fn compile(command: &str, file: &str) {
                             target: target.clone(),
                             methods: filtered,
                             span: *span,
+                            obj_name: obj_name.clone(),
+                            obj_span: *obj_span,
                         })
                     }
                 }

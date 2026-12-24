@@ -3,7 +3,7 @@ package Float
 extern func vio_float_to_int(f: Float64) -> Int
 extern func vio_float_to_str(f: Float64) -> String
 
-extend Float64 {
-    func (f: Self) toInt() -> Int = vio_float_to_int(f)
-    func (f: Self) toString() -> String = vio_float_to_str(f)
+extend val: Float64 {
+    func toInt(val) -> Int = vio_float_to_int(val)
+    func toString(val) -> String = vio_float_to_str(val)
 }

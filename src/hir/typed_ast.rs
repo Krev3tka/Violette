@@ -208,6 +208,7 @@ pub enum TypedStmtKind {
     },
 
     Extend {
+        obj_name: String,
         target: Ty,
         methods: Vec<TypedStmt>,
     },

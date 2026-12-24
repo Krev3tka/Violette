@@ -36,6 +36,7 @@ pub struct Codegen {
     methods_taking_ref: HashSet<String>,
     var_versions: usize,
     tmp_var_count: usize,
+    current_self_type: Option<Ty>,
 }
 
 impl Codegen {
@@ -66,6 +67,7 @@ impl Codegen {
             methods_taking_ref: HashSet::new(),
             var_versions: 0,
             tmp_var_count: 0,
+            current_self_type: None,
         }
     }
 
@@ -193,7 +195,10 @@ impl Codegen {
                 }
             }
 
-            if let TypedStmtKind::Extend { target, methods } = &s.kind {
+            if let TypedStmtKind::Extend {
+                target, methods, ..
+            } = &s.kind
+            {
                 for method in methods {
                     if let TypedStmtKind::Func { name, params, .. } = &method.kind
                         && let Some(first) = params.first()
@@ -280,7 +285,10 @@ impl Codegen {
                     let params_str = self.format_params(params);
                     lines.push(format!("{ret_str} {c_name}({params_str});"));
                 }
-                TypedStmtKind::Extend { target, methods } => {
+                TypedStmtKind::Extend {
+                    target, methods, ..
+                } => {
+                    self.current_self_type = Some(target.clone());
                     for method in methods {
                         if let TypedStmtKind::Func {
                             name,
@@ -296,6 +304,7 @@ impl Codegen {
                             lines.push(format!("{ret_str} {c_name}({params_str});"));
                         }
                     }
+                    self.current_self_type = None;
                 }
                 _ => {}
             }
@@ -1266,7 +1275,11 @@ impl Codegen {
 
                 format!("typedef struct {{\n{};\n}} {};", c_fields.join(";\n"), name)
             }
-            TypedStmtKind::Extend { target, methods } => {
+            TypedStmtKind::Extend {
+                target, methods, ..
+            } => {
+                self.current_self_type = Some(target.clone());
+
                 let mut lines = Vec::new();
                 for method in methods {
                     if let TypedStmtKind::Func {
@@ -1281,6 +1294,9 @@ impl Codegen {
                         lines.push(self.emit_function_custom(c_name, params, return_type, body)?);
                     }
                 }
+
+                self.current_self_type = None;
+
                 lines.join("\n")
             }
             TypedStmtKind::Enum { name, cases } => {
@@ -1582,6 +1598,7 @@ impl Codegen {
                     self.type_param_to_ty(param_ty_wrapper)
                 })),
             },
+            Type::SelfTy => self.current_self_type.clone().unwrap_or(Ty::Unit),
             _ => Ty::Unit,
         };
 

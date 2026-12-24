@@ -160,4 +160,11 @@ pub enum TypeError {
         expected_label: String,
         span: Span,
     },
+
+    NotCallableAsMethod {
+        name: String,
+        ty: Box<Ty>,
+        span: Span,
+        extend_obj_name: Option<String>,
+    },
 }

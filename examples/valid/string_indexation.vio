@@ -1,7 +1,7 @@
 using String (startsWith, endsWith)
 
-extend String {
-    func (s: String) get(idx: Int) -> Char {
+extend s: String {
+    func get(s, idx: Int) -> Char {
         if idx >= s.len() || idx < 0 {
             'a'
         } else {

@@ -45,6 +45,12 @@ pub enum ParseError {
         span: Span,
     },
 
+    ExpectedComma {
+        context: &'static str,
+        found: Token,
+        span: Span,
+    },
+
     InvalidTypeSyntax {
         desc: &'static str,
         span: Span,

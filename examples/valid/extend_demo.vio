@@ -5,14 +5,14 @@ struct Point {
     y: Float64,
 }
 
-extend Point {
+extend point: Point {
     func new(x: Float64, y: Float64) -> Point {
         return Point { x: x, y: y }
     }
 
-    func (p: Self) distance(other: Point) -> Float64 {
-        let dx = p.x - other.x
-        let dy = p.y - other.y
+    func distance(point, other: Point) -> Float64 {
+        let dx = point.x - other.x
+        let dy = point.y - other.y
         return ((dx * dx) + (dy * dy)).sqrt()
     }
 }

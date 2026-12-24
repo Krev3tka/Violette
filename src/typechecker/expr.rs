@@ -1456,23 +1456,18 @@ impl Checker {
                 // Third check: checking receiver and args
                 if let Some(sig) = found_sig {
                     if !is_static && !sig.is_dynamic_method {
-                        self.errors.push(TypeError::Unsupported {
-                            desc: format!(
-                                "Function: `{}` has no receiver and cannot be called as a method. Declare it as `func (obj_name: Self) {}` or call it ad `{}.{}()` pls",
-                                name, name, self.type_to_prefix(&obj_ty), name
-                            ),
+                        self.errors.push(TypeError::NotCallableAsMethod {
+                            name: name.clone(),
+                            extend_obj_name: sig.extend_receiver.clone(),
+                            ty: Box::new(obj_ty.clone()),
                             span: *span,
                         });
                         return TypedExpr::error(
                             *span,
-                            TypeError::Unsupported {
-                                desc: format!(
-                                    "Function: `{}` has no receiver and cannot be called as a method. Declare it as `func (obj_name: Self) {}` or call it ad `{}.{}()` pls",
-                                    name,
-                                    name,
-                                    self.type_to_prefix(&obj_ty),
-                                    name
-                                ),
+                            TypeError::NotCallableAsMethod {
+                                name: name.clone(),
+                                ty: Box::new(obj_ty.clone()),
+                                extend_obj_name: sig.extend_receiver,
                                 span: *span,
                             },
                         );

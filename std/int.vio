@@ -6,17 +6,17 @@ extern func vio_int_to_float(n: Int) -> Float64
 extern func vio_int_to_str(n: Int) -> String
 extern func vio_char_to_str(c: Char) -> String
 
-extend Int {
-    func (n: Self) toFloat() -> Float64 {
-        return vio_int_to_float(n)
+extend num: Int {
+    func toFloat(num) -> Float64 {
+        return vio_int_to_float(num)
     }
 
-    func (n: Self) toString() -> String {
-        return vio_int_to_str(n)
+    func toString(num) -> String {
+        return vio_int_to_str(num)
     }
 
-    func (n: Self) format(base k: Int) -> String {
-        var num = n
+    func format(num, base k: Int) -> String {
+        var num = num
 
         if num == 0 {
             return "0"

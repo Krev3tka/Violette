@@ -354,7 +354,6 @@ impl ClearSpan for Statement {
                 *span = Span::default();
             }
             Statement::Method {
-                obj_span,
                 params,
                 body,
                 span,
@@ -367,7 +366,6 @@ impl ClearSpan for Statement {
                 for stmt in body {
                     stmt.clear_span();
                 }
-                *obj_span = Span::default();
                 *span = Span::default();
                 *ending_span = Span::default()
             }
