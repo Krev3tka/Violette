@@ -1,0 +1,72 @@
+{
+  "name": "Violette",
+  "scopeName": "source.violette",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#types" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.violette", "match": "//.*$" },
+        { "name": "comment.block.violette", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.violette",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.violette", "match": "\\{\\{|\\}\\}|\\\\." },
+        {
+          "name": "meta.interpolation.violette",
+          "contentName": "meta.embedded.line.violette",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.violette" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.violette" } },
+          "patterns": [
+            { "begin": "\\{", "end": "\\}", "patterns": [{ "include": "$self" }] },
+            { "include": "$self" },
+            { "name": "variable.other.violette", "match": "\\b[a-z_][a-zA-Z0-9_]*\\b" }
+          ]
+        }
+      ]
+    },
+    "chars": {
+      "name": "string.quoted.single.violette",
+      "match": "'(\\\\.|[^'\\\\])'"
+    },
+    "numbers": {
+      "name": "constant.numeric.violette",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.violette",
+      "match": "\\b(func|let|var|const|if|else|match|for|in|while|break|continue|return|defer|extern|struct|enum|extend|using|package|Self)\\b"
+    },
+    "constants": {
+      "name": "constant.language.violette",
+      "match": "\\b(true|false)\\b"
+    },
+    "types": {
+      "name": "entity.name.type.violette",
+      "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
+    },
+    "functions": {
+      "name": "entity.name.function.violette",
+      "match": "\\b[a-z_][a-zA-Z0-9_]*(?=\\s*\\()"
+    },
+    "operators": {
+      "name": "keyword.operator.violette",
+      "match": "(->|=>|~>|\\.\\.=|\\.\\.<|\\.\\.|==|!=|<=|>=|&&|\\|\\||\\+\\+|--|\\+=|-=|\\*=|/=|%=|\\*\\*|λ|\\\\|[+\\-*/%=<>!&|^~])"
+    }
+  }
+}

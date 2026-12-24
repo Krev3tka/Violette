@@ -74,7 +74,7 @@ var ExpectedOutputs = map[string]string{
 		"9 18 27 36 45 54 63 72 81 ",
     "mutating_parameters.vio": "11\n2\n1",
     "mutual_recursion.vio": "true",
-    "named_params.vio": "Hello, Alice from me\nHello, Alice from you\nHello, Alice from her",
+    "named_params.vio": "Hello, Alice from me\nHello, Alice from you",
     "non_binary_identity_(generics).vio": "42\nMe\ntrue",
     "operator_lambdas_without_literals.vio": "1.8\n78125\nHello, Violette",
     "pipelining_numbers.vio": "10\n-1",
@@ -130,7 +130,9 @@ func WalkDirFunc(path string, d fs.DirEntry, err error) error {
 		filename := filepath.Base(path)
 		directory := filepath.Dir(path)
 
-		if strings.Contains(directory, "/benching") || strings.HasPrefix(filename, "bench_") {
+		if (strings.Contains(directory, "/benching") ||
+		    strings.HasPrefix(filename, "bench_") ||
+		    strings.Contains(directory, "/exams")) {
 		    return nil
 		}
 

@@ -579,7 +579,7 @@ impl Checker {
                     seen_named = true;
                     if resolved[idx].is_some() {
                         self.errors.push(TypeError::Unsupported {
-                            desc: format!("Argument `{}` already provided", label),
+                            desc: format!("Argument `{}` is already provided", label),
                             span: arg.span,
                         });
                         has_specific_error = true;
@@ -614,13 +614,22 @@ impl Checker {
                 }
 
                 if positional_idx < params.len() {
-                    let typed_arg = self.check_expr(&arg.value, Some(&params[positional_idx].ty));
+                    if params[positional_idx].label == "_" {
+                        let typed_arg =
+                            self.check_expr(&arg.value, Some(&params[positional_idx].ty));
 
-                    self.expect(&typed_arg.ty, &params[positional_idx].ty, arg.span);
+                        self.expect(&typed_arg.ty, &params[positional_idx].ty, arg.span);
 
-                    resolved[positional_idx] = Some(typed_arg);
+                        resolved[positional_idx] = Some(typed_arg);
 
-                    positional_idx += 1;
+                        positional_idx += 1;
+                    } else {
+                        self.errors.push(TypeError::MissingArgumentLabel {
+                            expected_label: params[positional_idx].label.clone(),
+                            span: arg.span,
+                        });
+                        has_specific_error = true;
+                    }
                 } else {
                     self.errors.push(TypeError::ArityMismatch {
                         name: name.clone(),

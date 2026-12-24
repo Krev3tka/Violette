@@ -28,6 +28,21 @@ impl Lexer {
         lexer
     }
 
+    pub fn new_at(input: &str, start_pos: Position) -> Self {
+        let mut lexer = Lexer {
+            input: input.chars().collect(),
+            current: '\0',
+            position: 0,
+            next_position: 0,
+            line: start_pos.line,
+            col: start_pos.col.saturating_sub(1),
+        };
+
+        lexer.read_char();
+
+        lexer
+    }
+
     pub fn next_token(&mut self) -> SpannedToken {
         self.skip_whitespaces();
 
@@ -423,7 +438,7 @@ impl Lexer {
                     "false" => Token::Bool(false),
                     _ => {
                         if let Some(c) = ident.chars().next()
-                            && c.is_lowercase()
+                            && (c.is_lowercase() || c == '_')
                         {
                             Token::LowerIdent(ident)
                         } else {

@@ -817,16 +817,19 @@ impl Codegen {
                 if expr.ty == Ty::Unit {
                     let then_c = self.emit_block(then_block)?;
                     let mut elifs_c = Vec::new();
+
                     for elif in else_if {
                         let cond = self.emit_expression(&elif.condition)?;
                         let body = self.emit_block(&elif.block)?;
                         elifs_c.push(format!("else if ({}) {{\n{}\n}}", cond, body));
                     }
+
                     let else_c = if !else_block.is_empty() {
                         format!("else {{\n{}\n}}", self.emit_block(else_block)?)
                     } else {
                         String::new()
                     };
+
                     return Ok(format!(
                         "({{\n    if ({}) {{\n{}\n    }} {} {}\n}})",
                         cond_c,
@@ -847,13 +850,13 @@ impl Codegen {
                     self.emit_assigning_block(then_block, &res_var)?
                 );
 
-                let mut elifes_c = Vec::new();
+                let mut elifs_c = Vec::new();
                 for elif in else_if {
                     let cond = self.emit_expression(&elif.condition)?;
 
                     let body = self.emit_assigning_block(&elif.block, &res_var)?;
 
-                    elifes_c.push(format!("else if ({}) {{\n        {}\n    }}", cond, body));
+                    elifs_c.push(format!("else if ({}) {{\n        {}\n    }}", cond, body));
                 }
 
                 let mut else_branch = String::new();
@@ -869,7 +872,7 @@ impl Codegen {
                     res_c_type,
                     res_var,
                     if_branch_c,
-                    elifes_c.join("\n"),
+                    elifs_c.join("\n"),
                     else_branch,
                     res_var
                 )
@@ -1218,7 +1221,16 @@ impl Codegen {
                         ));
                     }
                 };
+                self.scopes.push(HashMap::new());
+                self.scopes
+                    .last_mut()
+                    .unwrap()
+                    .insert(variable.clone(), variable.clone());
+
                 let body_str = self.emit_block(body)?;
+
+                self.scopes.pop();
+
                 format!(
                     "for (int64_t {} = {}; {} {} {}; {}++) {{\n{}\n}}",
                     variable, start, variable, cmp, end, variable, body_str

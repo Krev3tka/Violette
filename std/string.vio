@@ -4,6 +4,9 @@ extern func vio_str_len(s: String) -> Int
 extern func vio_str_to_int(s: String) -> Int
 extern func vio_str_to_float(s: String) -> Float64
 
+const PRINTABLE_CHARS: String =
+    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{{|}}~"
+
 extend String {
     func (s: Self) len() -> Int {
         return vio_str_len(s)
@@ -55,4 +58,19 @@ extend String {
 
     func (s: Self) toInt() -> Int = vio_str_to_int(s)
     func (s: Self) toFloat() -> Float64 = vio_str_to_float(s)
+    func (s: Self) toString() -> String = s
+
+    func (s: Self) parse(base k: Int) -> Int {
+        var res = 0
+
+        for i in 0..<s.len {
+            for d in 0..<k {
+                if s[i] == PRINTABLE_CHARS[d] {
+                    res = res * k + d
+                }
+            }
+        }
+
+        res
+    }
 }

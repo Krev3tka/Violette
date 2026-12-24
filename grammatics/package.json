@@ -1,0 +1,21 @@
+{
+  "name": "violette",
+  "displayName": "Violette",
+  "version": "0.1.0",
+  "contributes": {
+    "languages": [
+      {
+        "id": "violette",
+        "aliases": ["Violette"],
+        "extensions": [".vio"]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "violette",
+        "scopeName": "source.violette",
+        "path": "./violette.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -121,7 +121,7 @@ if a > 7 {
                 vec![
                     FuncParam {
                         name: "db".to_string(),
-                        annotated_name: "db".to_string(),
+                        annotated_name: "_".to_string(),
                         param_type: Type::Named(TypePath {
                             segments: vec![
                                 "Sql".to_string(),
@@ -135,7 +135,7 @@ if a > 7 {
                     },
                     FuncParam {
                         name: "count".to_string(),
-                        annotated_name: "count".to_string(),
+                        annotated_name: "_".to_string(),
                         param_type: Type::Named(TypePath {
                             segments: vec!["Int".to_string()],
                         }),
@@ -204,7 +204,7 @@ if a > 7 {
                     vec![
                         FuncParam {
                             name: "arr".to_string(),
-                            annotated_name: "arr".to_string(),
+                            annotated_name: "_".to_string(),
                             param_type: Type::Named(TypePath {
                                 segments: vec!["Std".to_string(), "Vector".to_string()],
                             }),
@@ -214,7 +214,7 @@ if a > 7 {
                         },
                         FuncParam {
                             name: "target".to_string(),
-                            annotated_name: "target".to_string(),
+                            annotated_name: "_".to_string(),
                             param_type: Type::Named(TypePath {
                                 segments: vec!["Int".to_string()],
                             }),

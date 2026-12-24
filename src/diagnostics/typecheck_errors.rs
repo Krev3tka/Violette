@@ -455,6 +455,26 @@ impl Diagnostics for TypeError {
                     Some("every `if` expression must have an `else` for producing value in every path no matter which branch is happening")
                 )
             }
+            TypeError::MissingArgumentLabel {
+                expected_label,
+                span,
+            } => {
+                let labels = &[Label::primary(
+                    *span,
+                    "There is no label provided",
+                    path.to_string(),
+                )];
+
+                self.report(
+                    path.to_string(),
+                    *span,
+                    "parameter label is not specified".to_string(),
+                    labels,
+                    Some(&format!(
+                        "try to explicitly provide expected label: \"{expected_label}\""
+                    )),
+                )
+            }
             _ => todo!(),
         }
     }

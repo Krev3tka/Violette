@@ -5,6 +5,7 @@
 #ifndef VIO_HELPERS_RUNTIME_H
 #define VIO_HELPERS_RUNTIME_H
 
+#include <stdint.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -249,6 +250,20 @@ static inline VioString vio_float_to_str(double f) {
         .data = str->data,
         .len = (size_t)written,
         .cap = buf_size,
+    };
+}
+
+static inline VioString vio_char_to_str(uint32_t c) {
+    char* buf = (char*)malloc(2);
+    if (buf) {
+        buf[0] = (char)c;
+        buf[1] = '\0';
+    }
+
+    return (VioString){
+        .data = buf,
+        .len = 1,
+        .cap = 1,
     };
 }
 

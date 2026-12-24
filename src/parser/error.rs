@@ -77,4 +77,9 @@ pub enum ParseError {
         token: Token,
         span: Span,
     },
+
+    UnexpectedClosingRightBrace {
+        context: &'static str,
+        span: Span,
+    },
 }

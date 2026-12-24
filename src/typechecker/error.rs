@@ -155,4 +155,9 @@ pub enum TypeError {
         index: usize,
         span: Span,
     },
+
+    MissingArgumentLabel {
+        expected_label: String,
+        span: Span,
+    },
 }

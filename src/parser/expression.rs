@@ -1,4 +1,5 @@
-use crate::lexer::span::Span;
+use crate::lexer::lexer::Lexer;
+use crate::lexer::span::{Position, Span};
 use crate::lexer::token::Token;
 use crate::parser::Expression::TupleLiteral;
 use crate::parser::Precedence::{Lowest, Prefix};
@@ -273,10 +274,117 @@ impl Parser {
                 val: *b,
                 span: start_span,
             },
-            Token::String(s) => Expression::StringLiteral {
-                val: s.clone(),
-                span: start_span,
-            },
+            Token::String(s) => {
+                let mut buf = String::new();
+
+                let mut parts = Vec::new();
+
+                let mut i = 0;
+
+                while i < s.len() {
+                    let bytes = s.as_bytes();
+
+                    if bytes[i] == b'{' && bytes.get(i + 1) == Some(&b'{') {
+                        buf.push('{');
+                        i += 2;
+                    } else if bytes[i] == b'}' && bytes.get(i + 1) == Some(&b'}') {
+                        buf.push('}');
+                        i += 2;
+                    } else if bytes[i] == b'}' {
+                        return Err(ParseError::UnexpectedClosingRightBrace {
+                            context: "in string interpolation",
+                            span: start_span,
+                        });
+                    } else if bytes[i] == b'{' {
+                        if !buf.is_empty() {
+                            parts.push(Expression::StringLiteral {
+                                val: std::mem::take(&mut buf),
+                                span: start_span,
+                            })
+                        }
+
+                        let mut j = i + 1;
+                        let mut depth = 1;
+
+                        while j < bytes.len() && depth > 0 {
+                            if bytes[j] == b'{' {
+                                depth += 1;
+                            } else if bytes[j] == b'}' {
+                                depth -= 1;
+                            }
+                            j += 1;
+                        }
+
+                        if depth != 0 {
+                            return Err(ParseError::UnclosedDelimiter {
+                                open_token: Box::new(Token::LeftBrace),
+                                open_span: start_span,
+                                expected_token: Box::new(Token::RightBrace),
+                                found_tok: Box::new(Token::Eof),
+                                found_span: start_span,
+                            });
+                        }
+
+                        let inner = &s[i + 1..j - 1];
+
+                        let mut line = start_span.start.line;
+                        let mut col = start_span.start.col + 1;
+
+                        for ch in s[..=i].chars() {
+                            if ch == '\n' {
+                                line += 1;
+                                col += 1;
+                            } else {
+                                col = 1;
+                            }
+                        }
+
+                        let lexer = Lexer::new_at(inner, Position { line, col });
+                        let mut parser = Parser::new(lexer);
+
+                        let inner_expr = parser.parse_expression(Lowest)?;
+
+                        if let Expression::StringLiteral { .. } = inner_expr.clone() {
+                            parts.push(inner_expr)
+                        } else {
+                            let stringed = Expression::MethodCall {
+                                object: Box::new(inner_expr.clone()),
+                                name: "toString".to_string(),
+                                args: vec![],
+                                span: inner_expr.span(),
+                            };
+
+                            parts.push(stringed);
+                        }
+
+                        i = j;
+                    } else {
+                        let ch = s[i..].chars().next().unwrap();
+                        buf.push(ch);
+                        i += ch.len_utf8();
+                    }
+                }
+
+                if !buf.is_empty() {
+                    parts.push(Expression::StringLiteral {
+                        val: std::mem::take(&mut buf),
+                        span: start_span,
+                    });
+                }
+
+                parts
+                    .into_iter()
+                    .reduce(|left, right| Expression::Infix {
+                        left: Box::new(left),
+                        operator: Token::Add,
+                        right: Box::new(right),
+                        span: start_span,
+                    })
+                    .unwrap_or(Expression::StringLiteral {
+                        val: String::new(),
+                        span: start_span,
+                    })
+            }
             Token::Char(c) => Expression::CharLiteral {
                 val: *c,
                 span: start_span,
@@ -1056,7 +1164,7 @@ impl Parser {
                     }
                 };
 
-                annotated_name = param_name.clone();
+                annotated_name = "_".to_string();
                 self.next_token();
             }
 

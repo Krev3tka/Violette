@@ -1,0 +1,12 @@
+func main() {
+    for x in 0..=22 {
+        let x = x.format(23)
+
+        let expr = "14353{x}17".parse(base: 23) + "137{x}21".parse(base: 23)
+
+        if expr % 22 == 0 {
+            println(expr / 22)
+            break
+        }
+    }
+}

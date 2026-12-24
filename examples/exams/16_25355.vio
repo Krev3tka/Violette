@@ -1,0 +1,19 @@
+func f(n: Int) -> Float64 {
+    if n >= 19 {
+        f(n - 4) + 3580
+    } else {
+        6 * (g(n - 7) - 36)
+    }
+}
+
+func g(n: Int) -> Float64 {
+    if n >= 248045 {
+        n / 20.0 + 28
+    } else {
+        g(n + 9) - 4
+    }
+}
+
+func main() {
+    println(f(673))
+}

@@ -12,6 +12,6 @@ using Math (
     clamp
 )
 
-using Int (toFloat, toString)
+using Int (toFloat, toString, format)
 using Float (toInt, toString)
-using String (len, isEmpty, toInt, toFloat)
+using String (len, isEmpty, toInt, toFloat, toString, parse, PRINTABLE_CHARS)

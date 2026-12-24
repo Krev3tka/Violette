@@ -5,7 +5,7 @@ func fetch(url: String) -> String {
 }
 
 func parse(info: String) -> String {
-    return "data.json { age: 19, uuid: 0x123456 }"
+    return "data.json {{ age: 19, uuid: 0x123456 }}"
 }
 
 func validate(data: String) -> Bool {

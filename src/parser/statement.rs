@@ -344,6 +344,8 @@ impl Parser {
                     },
                 )?;
 
+                self.skip_terminators();
+
                 let value = self.parse_expression(Lowest)?;
                 self.next_token();
 
