@@ -42,6 +42,7 @@ pub struct Checker {
 
 #[derive(Clone, Debug)]
 pub struct ParamSig {
+    pub name: String,
     pub label: String,
     pub ty: Ty,
 }
@@ -91,6 +92,7 @@ impl Checker {
                             let ty = self.resolve(&p.param_type);
                             if p.is_ref {
                                 ParamSig {
+                                    name: p.name.clone(),
                                     label: p.annotated_name.clone(),
                                     ty: Ty::Ref {
                                         inner: Box::new(ty),
@@ -99,6 +101,7 @@ impl Checker {
                                 }
                             } else {
                                 ParamSig {
+                                    name: p.name.clone(),
                                     label: p.annotated_name.clone(),
                                     ty,
                                 }
@@ -158,6 +161,7 @@ impl Checker {
                         .map(|p| {
                             self.current_type_span = Some(p.span);
                             let ps = ParamSig {
+                                name: p.name.clone(),
                                 label: p.annotated_name.clone(),
                                 ty: self.resolve(&p.param_type),
                             };
@@ -305,6 +309,7 @@ impl Checker {
                                 .map(|p| {
                                     self.current_type_span = Some(p.span);
                                     let ps = ParamSig {
+                                        name: p.name.clone(),
                                         label: p.annotated_name.clone(),
                                         ty: self.resolve(&p.param_type),
                                     };
@@ -355,6 +360,7 @@ impl Checker {
                                 .map(|p| {
                                     self.current_type_span = Some(p.span);
                                     let ps = ParamSig {
+                                        name: p.name.clone(),
                                         label: p.annotated_name.clone(),
                                         ty: self.resolve(&p.param_type),
                                     };
@@ -367,6 +373,7 @@ impl Checker {
                             params_ty.insert(
                                 0,
                                 ParamSig {
+                                    name: obj_name.clone(),
                                     label: obj_name.clone(),
                                     ty: target_ty.clone(),
                                 },
@@ -1139,5 +1146,29 @@ impl Checker {
         }
 
         None
+    }
+
+    pub fn remove_errored_types(&mut self) -> Vec<TypeError> {
+        let predicate = |err: &&TypeError| match err {
+            TypeError::Mismatch {
+                expected, found, ..
+            } => !matches!(expected.as_ref(), Ty::Error) && !matches!(found, Ty::Error),
+            TypeError::NotCallable { ty, .. } => !matches!(ty, Ty::Error),
+            TypeError::InvalidBinaryOperator { left, right, .. } => {
+                !matches!(left.as_ref(), Ty::Error) && !matches!(right.as_ref(), Ty::Error)
+            }
+            TypeError::InvalidUnaryOperator { operand, .. } => !matches!(operand, Ty::Error),
+            TypeError::NoFields { ty, .. } => !matches!(ty, Ty::Error),
+            TypeError::NoSuchMethod { ty, .. } => !matches!(ty, Ty::Error),
+            TypeError::MethodFoundAsGlobal { ty, .. } => !matches!(ty.as_ref(), Ty::Error),
+            TypeError::NotCallableAsMethod { ty, .. } => !matches!(ty.as_ref(), Ty::Error),
+            _ => true,
+        };
+
+        self.errors
+            .iter()
+            .filter(predicate)
+            .cloned()
+            .collect::<Vec<_>>()
     }
 }

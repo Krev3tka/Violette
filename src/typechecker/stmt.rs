@@ -468,6 +468,7 @@ impl Checker {
                             self.current_type_span = Some(p.span);
 
                             let ps = ParamSig {
+                                name: p.name.clone(),
                                 label: p.annotated_name.clone(),
                                 ty: self.resolve(&p.param_type),
                             };

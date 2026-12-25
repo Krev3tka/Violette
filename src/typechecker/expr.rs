@@ -825,6 +825,7 @@ impl Checker {
                             .params
                             .iter()
                             .map(|sign| ParamSig {
+                                name: sign.name.clone(),
                                 label: sign.label.clone(),
                                 ty: self.resolve_generics(sign.ty.clone(), &resolved_generics),
                             })
@@ -1546,8 +1547,11 @@ impl Checker {
                                 method: name.clone(),
                                 span: *span,
                                 help: format!(
-                                    "there is a global function `{}`, did you want to declare it in `extend {} {{ ... }}`?",
+                                    "there is a global function `{}`, did you want to declare it in `extend {}: {} {{ ... }}`?",
                                     name,
+                                    global_sig.params
+                                        .first()
+                                        .map(|p| p.name.clone()).unwrap_or("self".to_string()),
                                     match obj_ty {
                                         Ty::Struct(ref s_name) => s_name,
                                         _ => "Type"

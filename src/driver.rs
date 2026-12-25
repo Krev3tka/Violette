@@ -23,10 +23,9 @@ pub enum DriverError {
 fn parse_module(source: &str, pkg_name: &str) -> Program {
     let lexer = Lexer::new(source);
     let mut parser = Parser::new(lexer);
-    let res = parser
-        .parse_program(pkg_name);
-
-    res.expect("Failed to parse stdlib")
+    parser
+        .parse_program(pkg_name)
+        .expect("Failed to parse stdlib")
 }
 
 fn filter_declarations(
@@ -272,6 +271,7 @@ pub fn compile(command: &str, file: &str) {
     let typed_ast = checker.check_program(&ast);
 
     checker.errors.dedup();
+    checker.errors = checker.remove_errored_types();
 
     if !checker.errors.is_empty() {
         for err in checker.errors {

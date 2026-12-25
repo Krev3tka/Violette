@@ -463,7 +463,7 @@ impl Diagnostics for TypeError {
             } => {
                 let labels = &[Label::primary(
                     *span,
-                    format!("found something named {name}, which is not callable as a method"),
+                    format!("this is named as `{name}`, it's not callable as a method"),
                     path.to_string(),
                 )];
 
