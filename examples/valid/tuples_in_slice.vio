@@ -4,7 +4,7 @@ let users: [](id: Int, name: String) = [
     (3, "Charlie")
 ]
 
-for i in 0..<users.len {
+for i in 0..users.len {
     let u = users[i]
     print("ID: ")
     print(u.id)

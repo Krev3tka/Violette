@@ -4,6 +4,7 @@ use crate::parser::parser::Parser;
 use crate::parser::{ParseError, Statement};
 
 #[allow(dead_code)]
+#[derive(Debug)]
 pub struct Program {
     pub package: String,
     pub imports: Vec<ImportItem>,

@@ -23,9 +23,10 @@ pub enum DriverError {
 fn parse_module(source: &str, pkg_name: &str) -> Program {
     let lexer = Lexer::new(source);
     let mut parser = Parser::new(lexer);
-    parser
-        .parse_program(pkg_name)
-        .expect("Failed to parse stdlib")
+    let res = parser
+        .parse_program(pkg_name);
+
+    res.expect("Failed to parse stdlib")
 }
 
 fn filter_declarations(

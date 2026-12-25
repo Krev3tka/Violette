@@ -1,6 +1,6 @@
 func splitHead(arr: []Int) -> (Int, []Int) {
     let head = arr[0]
-    let rest = arr[1..<arr.len]
+    let rest = arr[1..arr.len]
 
     (head, rest)
 }
@@ -16,7 +16,7 @@ let (head, rest) = splitHead(arr)
 
 println(head)
 
-for i in 0..<(rest.len / 2) {
+for i in 0..(rest.len / 2) {
     print(i * 2)
     print("th element of `rest`: ")
     println(rest[i * 2])

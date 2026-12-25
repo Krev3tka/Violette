@@ -209,7 +209,7 @@ pub fn token_precedence(token: &Token) -> Precedence {
         }
         Token::Sprout => Precedence::Sprout,
         Token::LeftShift | Token::RightShift => Precedence::Shift,
-        Token::DoubleDotLess | Token::DoubleDotAssign => Precedence::Range,
+        Token::DoubleDot | Token::DoubleDotAssign => Precedence::Range,
         Token::Add | Token::Subtract => Precedence::Sum,
         Token::Multiply | Token::Divide | Token::Modulus => Precedence::Product,
         Token::Power => Precedence::Power,
@@ -917,7 +917,7 @@ impl Parser {
                         span: start_span,
                     }
                 }
-                Token::DoubleDotLess | Token::DoubleDotAssign => {
+                Token::DoubleDot | Token::DoubleDotAssign => {
                     self.next_token();
                     left = self.parse_infix_range(left)?
                 }
@@ -1495,7 +1495,7 @@ impl Parser {
 
         let range_kind = match self.current_token.token {
             Token::DoubleDotAssign => RangeKind::Inclusive,
-            Token::DoubleDotLess => RangeKind::Exclusive,
+            Token::DoubleDot => RangeKind::Exclusive,
             _ => unreachable!(),
         };
         self.next_token();

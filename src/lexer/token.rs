@@ -147,13 +147,8 @@ pub enum Token {
     /// Fat arrow operator `=>`
     FatArrow,
 
-    /// Double dot operator
-    ///
-    /// Used mostly for error output
+    /// Right-exclusive range operator `..`
     DoubleDot,
-
-    /// Right-exclusive range operator `..<`
-    DoubleDotLess,
 
     /// Right-inclusive range operator `..=`
     DoubleDotAssign,

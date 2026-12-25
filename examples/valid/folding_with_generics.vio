@@ -1,5 +1,5 @@
 func fold[T, U](collection arr: []T, var start init: U, action f: func(U, T) -> U) -> U {
-    for i in 0..<arr.len {
+    for i in 0..arr.len {
         init = f(init, arr[i])
     }
 

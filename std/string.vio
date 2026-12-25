@@ -19,7 +19,7 @@ extend s: String {
     func repeated(s, times n: Int) -> String {
         var res = ""
 
-        for i in 0..<n {
+        for i in 0..n {
             res = res + s
         }
 
@@ -31,7 +31,7 @@ extend s: String {
             return false
         }
 
-        for i in 0..<prefix.len() {
+        for i in 0..prefix.len() {
             if s[i] != prefix[i] {
                 return false
             }
@@ -47,7 +47,7 @@ extend s: String {
 
         let offset = s.len() - suffix.len()
 
-        for i in 0..<suffix.len() {
+        for i in 0..suffix.len() {
             if s[offset + i] != suffix[i] {
                 return false
             }
@@ -63,8 +63,8 @@ extend s: String {
     func parse(s, base k: Int) -> Int {
         var res = 0
 
-        for i in 0..<s.len {
-            for d in 0..<k {
+        for i in 0..s.len {
+            for d in 0..k {
                 if s[i] == PRINTABLE_CHARS[d] {
                     res = res * k + d
                 }

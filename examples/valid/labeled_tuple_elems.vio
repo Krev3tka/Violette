@@ -1,7 +1,7 @@
 func minMax(findIn arr: []Int) -> (minimum: Int, maximum: Int) {
     var (minimum, maximum) = (10 ** 9, -10 ** 9)
 
-    for i in 0..<arr.len {
+    for i in 0..arr.len {
         let elem = arr[i]
 
         if elem < minimum {
