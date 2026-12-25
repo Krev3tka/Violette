@@ -428,7 +428,7 @@ impl Lexer {
                     "type" => Token::Type,
                     "export" => Token::Export,
                     "local" => Token::Local,
-                    "using" => Token::Using,
+                    "import" => Token::Import,
                     "package" => Token::Package,
                     "true" => Token::Bool(true),
                     "false" => Token::Bool(false),

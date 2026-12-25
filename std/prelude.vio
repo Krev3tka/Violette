@@ -1,4 +1,4 @@
-using Math (
+import Math (
     abs,
     pow,
     sign,
@@ -12,6 +12,6 @@ using Math (
     clamp
 )
 
-using Int (toFloat, toString, format)
-using Float (toInt, toString)
-using String (len, isEmpty, toInt, toFloat, toString, parse, PRINTABLE_CHARS)
+import Int (toFloat, toString, format)
+import Float (toInt, toString)
+import String (len, isEmpty, toInt, toFloat, toString, parse, PRINTABLE_CHARS)

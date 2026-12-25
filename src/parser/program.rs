@@ -32,7 +32,7 @@ impl Parser {
 
         let mut imports = Vec::new();
 
-        while matches!(self.current_token.token, Token::Using) {
+        while matches!(self.current_token.token, Token::Import) {
             let res = self.parse_imports()?;
             imports.extend(res);
             self.skip_terminators();

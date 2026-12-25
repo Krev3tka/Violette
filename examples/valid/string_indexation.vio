@@ -1,4 +1,4 @@
-using String (startsWith, endsWith)
+import String (startsWith, endsWith)
 
 extend s: String {
     func get(s, idx: Int) -> Char {

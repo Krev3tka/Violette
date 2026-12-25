@@ -1111,7 +1111,7 @@ impl Parser {
     }
 
     pub fn parse_imports(&mut self) -> Result<Vec<ImportItem>, ParseError> {
-        self.expect(Token::Using, self.unexpected(&self.current_token))?;
+        self.expect(Token::Import, self.unexpected(&self.current_token))?;
         let mut packages = Vec::new();
 
         let item = self.parse_single_import_item()?;

@@ -445,6 +445,7 @@ impl Diagnostics for TypeError {
                 let labels = &[
                     Label::secondary(*if_span, "if-expression starts here", path.to_string()),
                     Label::primary(*closing_span, "there is no `else` here", path.to_string()),
+                    Label::primary(*closing_span, "there is no `else` here", path.to_string()),
                 ];
 
                 self.report(

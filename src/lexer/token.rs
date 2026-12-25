@@ -246,8 +246,8 @@ pub enum Token {
     /// Arrow operator `->`
     Arrow,
 
-    /// Keyword `using`
-    Using,
+    /// Keyword `import`
+    Import,
 
     /// Keyword `package`
     Package,

@@ -1,4 +1,4 @@
-using Math
+import Math
 
 struct Point {
     x: Float64,

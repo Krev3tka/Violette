@@ -1,6 +1,6 @@
 package Int
 
-using String (PRINTABLE_CHARS)
+import String (PRINTABLE_CHARS)
 
 extern func vio_int_to_float(n: Int) -> Float64
 extern func vio_int_to_str(n: Int) -> String
