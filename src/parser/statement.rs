@@ -52,6 +52,11 @@ pub enum Statement {
         span: Span,
     },
 
+    Repeat {
+        body: Vec<Statement>,
+        span: Span,
+    },
+
     Break {
         span: Span,
     },
@@ -361,6 +366,7 @@ impl Parser {
             }
             Token::While => self.parse_while_statement(),
             Token::For => self.parse_for_statement(),
+            Token::Repeat => self.parse_repeat_statement(),
             Token::Func
                 if matches!(
                     self.peek_token.token,
@@ -506,6 +512,23 @@ impl Parser {
             iterable,
             body,
             span,
+        })
+    }
+
+    pub fn parse_repeat_statement(&mut self) -> Result<Statement, ParseError> {
+        let start_span = self.current_token.span;
+
+        self.expect(Token::Repeat, self.unexpected(&self.current_token))?;
+        self.skip_terminators();
+        self.expect(Token::LeftBrace, self.unexpected(&self.current_token))?;
+
+        self.skip_terminators();
+
+        let (body, _) = self.parse_block()?;
+
+        Ok(Statement::Repeat {
+            body,
+            span: start_span.merge(&self.current_token.span),
         })
     }
 
@@ -1339,6 +1362,7 @@ impl Statement {
             Statement::Const { span, .. } => *span,
             Statement::While { span, .. } => *span,
             Statement::ForRange { span, .. } => *span,
+            Statement::Repeat { span, .. } => *span,
             Statement::Return { span, .. } => *span,
             Statement::ExternFunc { span, .. } => *span,
             Statement::Func { span, .. } => *span,

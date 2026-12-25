@@ -1245,6 +1245,11 @@ impl Codegen {
                     variable, start, variable, cmp, end, variable, body_str
                 )
             }
+            TypedStmtKind::Repeat { body, .. } => {
+                let body_c = self.emit_block(body)?;
+
+                format!("for (;;) {{\n    {body_c}\n}}")
+            }
             TypedStmtKind::Break => "break;".to_string(),
             TypedStmtKind::Continue => "continue;".to_string(),
             TypedStmtKind::Func {

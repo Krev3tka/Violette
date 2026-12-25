@@ -136,7 +136,7 @@ impl Checker {
         }
     }
 
-    pub fn check_for_stmt(&mut self, stmt: &Statement) -> TypedStmt {
+    pub fn check_loop_stmt(&mut self, stmt: &Statement) -> TypedStmt {
         self.env.push();
 
         let prev_loop = std::mem::replace(&mut self.in_loop, true);
@@ -194,6 +194,14 @@ impl Checker {
                     iterable: iter,
                     body,
                 },
+                ty: Ty::Unit,
+                span: *span,
+            }
+        } else if let Statement::Repeat { body, span } = stmt {
+            let typed_body = self.check_block(body);
+
+            TypedStmt {
+                kind: TypedStmtKind::Repeat { body: typed_body },
                 ty: Ty::Unit,
                 span: *span,
             }
@@ -402,7 +410,9 @@ impl Checker {
                     span: *span,
                 }
             }
-            Statement::While { .. } | Statement::ForRange { .. } => self.check_for_stmt(stmt),
+            Statement::While { .. } | Statement::ForRange { .. } | Statement::Repeat { .. } => {
+                self.check_loop_stmt(stmt)
+            }
             Statement::Break { .. } | Statement::Continue { .. } => {
                 if !self.in_loop {
                     self.errors.push(TypeError::OutsideLoop {

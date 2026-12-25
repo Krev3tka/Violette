@@ -173,6 +173,10 @@ pub enum TypedStmtKind {
         body: Vec<TypedStmt>,
     },
 
+    Repeat {
+        body: Vec<TypedStmt>,
+    },
+
     Break,
 
     Continue,

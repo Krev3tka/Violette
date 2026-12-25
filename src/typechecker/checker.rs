@@ -1017,6 +1017,7 @@ impl Checker {
                 | Statement::Const { .. }
                 | Statement::While { .. }
                 | Statement::ForRange { .. }
+                | Statement::Repeat { .. }
                 | Statement::Func { .. }
                 | Statement::Struct { .. }
                 | Statement::Method { .. }

@@ -383,6 +383,13 @@ impl ClearSpan for Statement {
 
                 *span = Span::default();
             }
+            Statement::Repeat { body, span, .. } => {
+                for stmt in body {
+                    stmt.clear_span();
+                }
+
+                *span = Span::default();
+            }
         }
     }
 }

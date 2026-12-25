@@ -20,6 +20,8 @@ pub enum Token {
 
     For,
 
+    Repeat,
+
     In,
 
     Continue,

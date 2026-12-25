@@ -412,6 +412,7 @@ impl Lexer {
                     "else" => Token::Else,
                     "while" => Token::While,
                     "for" => Token::For,
+                    "repeat" => Token::Repeat,
                     "in" => Token::In,
                     "continue" => Token::Continue,
                     "break" => Token::Break,

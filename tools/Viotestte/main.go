@@ -80,6 +80,7 @@ var ExpectedOutputs = map[string]string{
     "pipelining_numbers.vio": "10\n-1",
 	"point.vio":          "3.5",
 	"response_variants.vio": "",
+	"repeatition.vio": "i: 0\ni: 1\ni: 2\ni: 3\ni: 4\ni: 5",
 	"section_pipelining.vio": "12",
 	"slice_inside_tuple.vio": "3\n0th element of `rest`: 6\n2th element of `rest`: 9",
 	"sprouting.vio":      "true",
